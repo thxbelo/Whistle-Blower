@@ -1,0 +1,41 @@
+# ============================================================
+# WHISTLEBLOWER SYSTEM - REQUIREMENTS
+# Domain:  whistleblower.citybyo.co.zw
+# Server:  Windows Server 2019 + IIS
+# Python:  3.x (see env\Scripts\python.exe)
+# ============================================================
+
+# Django and Core
+Django==5.2.11
+asgiref==3.11.0
+sqlparse==0.5.5
+python-dotenv==1.2.1
+
+# Admin UI
+django-jazzmin==3.0.2
+
+# WSGI Server (Windows-compatible — replaces gunicorn which is Linux only)
+waitress==3.0.1
+
+# Static Files (serves compressed static files in production, no Nginx needed)
+whitenoise==6.6.0
+
+# Security
+django-axes==6.4.0          # Brute-force login protection (locks after 5 failed attempts)
+filetype==1.2.0             # Byte-level file MIME detection (no DLL required on Windows)
+
+# File/Image Processing (required for evidence file uploads)
+Pillow==10.4.0
+
+# Database (PostgreSQL adapter — for production upgrade from SQLite)
+psycopg2-binary==2.9.11
+
+# Timezones
+tzdata==2025.3
+
+# Caching — Redis (fast in-memory cache + session store)
+# Install Redis for Windows: https://github.com/tporadowski/redis/releases
+# Or run via WSL: sudo apt install redis-server && redis-server
+django-redis==5.4.0
+redis==5.2.1
+hiredis==3.1.0          # C-extension Redis parser — ~10x faster than pure-Python

@@ -1,0 +1,56 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+        <header>
+         <div class="top-bar">
+        <div class="contact-scroll">
+            <span class="contact-item"><i>✉</i> tipoff@citybyo.co.zw</span>
+            <span class="contact-item"><i>📞</i> Hotline: 1-800-WHISTLE</span>
+            <span class="contact-item"><i>📍</i> 123 Safety Ave, Secure City</span>
+            <span class="contact-item"><i>🕒</i> 24/7 Support Available</span>
+            <span class="contact-item"><i>✉</i> tipoff@citybyo.co.zw</span>
+            <span class="contact-item"><i>📞</i> Hotline: 1-800-WHISTLE</span>
+            <span class="contact-item"><i>📍</i> 123 Safety Ave, Secure City</span>
+            <span class="contact-item"><i>🕒</i> 24/7 Support Available</span>
+        </div>
+    </div>
+    </header>
+</body>
+<style>
+    .body_section{
+    min-height: 100vh;
+    }
+     .top-bar {
+            background-color: #2c3e50;
+            color: white;
+            padding: 8px 0;
+            overflow: hidden;
+            white-space: nowrap;
+            top:0;
+        }
+
+        .contact-scroll {
+            display: inline-block;
+            animation: scrollContact 20s linear infinite;
+        }
+
+        @keyframes scrollContact {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+
+        .contact-item {
+            display: inline-block;
+            margin-right: 30px;
+        }
+
+        .contact-item i {
+            margin-right: 5px;
+        }
+
+</style>
+</html>

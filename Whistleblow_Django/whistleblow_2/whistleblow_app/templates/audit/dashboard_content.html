@@ -1,0 +1,274 @@
+<!-- templates/audit/dashboard_content.html -->
+<div class="dashboard-header">
+    <div class="header-controls">
+        <div>
+            <h1>{{ page_title }}</h1>
+            <div class="dashboard-subheader">
+                <span class="current-date">{{ current_date }}</span>
+                {% if not show_audit_logs and not show_auditors_list %}
+                <span class="resolution-rate">Resolution Rate: {{ resolution_rate }}%</span>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="search-controls">
+            <input type="text" id="searchInput" class="search-input" placeholder="Search by keyword, ref ID, or auditor..." value="{{ search_query|default:'' }}">
+            <button class="search-btn" id="searchButton">
+                <i class="fas fa-search"></i> Search
+            </button>
+        </div>
+    </div>
+    
+    <div class="filter-controls">
+        <div class="date-filter">
+            <label for="fromDate">From:</label>
+            <input type="date" id="fromDate" value="{{ from_date|default:'' }}">
+            <label for="toDate">To:</label>
+            <input type="date" id="toDate" value="{{ to_date|default:'' }}">
+        </div>
+        <button class="filter-btn" id="filterButton">Filter Dates</button>
+        
+        {% if from_date or to_date or search_query %}
+        <button class="clear-btn" id="clearButton">
+            <i class="fas fa-times"></i> Clear Filters
+        </button>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Stats Cards - Only show for report views -->
+{% if not show_audit_logs and not show_auditors_list %}
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon">📋</div>
+        <h3>Total Reports</h3>
+        <div class="stat-value">{{ total_reports }}</div>
+        {% if from_date or to_date or search_query %}
+        <div class="stat-detail">Filtered results</div>
+        {% else %}
+        <div class="stat-change positive">
+            ↑ {{ percentage_change }}% from last month
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon">⏳</div>
+        <h3>Pending</h3>
+        <div class="stat-value">{{ pending_reports }}</div>
+        <div class="stat-detail">{{ investigating_reports }} investigating</div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon">✅</div>
+        <h3>Resolved</h3>
+        <div class="stat-value">{{ resolved_reports }}</div>
+        <div class="stat-detail">{{ resolved_reports }} closed cases</div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon">👥</div>
+        <h3>Active Auditors</h3>
+        <div class="stat-value">{{ auditors.count }}</div>
+        <div class="stat-detail">{{ auditors.0.total_assigned|default:0 }} most active</div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Audit Logs Table -->
+{% if show_audit_logs %}
+<div class="reports-table-container">
+    <div class="table-header">
+        <h2>Audit Logs</h2>
+        <div class="table-actions">
+            <button class="refresh-btn" id="refreshLogsBtn">
+                <i class="fas fa-sync-alt"></i> Refresh
+            </button>
+        </div>
+    </div>
+    
+    <div class="table-container">
+        <table class="reports-table">
+            <thead>
+                <tr>
+                    <th>Timestamp</th>
+                    <th>User</th>
+                    <th>Action</th>
+                    <th>Details</th>
+                    <th>Report ID</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in audit_logs %}
+                <tr>
+                    <td>{{ log.timestamp|date:"d/m/Y H:i" }}</td>
+                    <td>{{ log.user.username|default:"System" }}</td>
+                    <td>{{ log.get_action_type_display }}</td>
+                    <td>{{ log.details }}</td>
+                    <td>
+                        {% if log.report %}
+                            {{ log.report.reference_number }}
+                        {% elif log.audit_report %}
+                            {{ log.audit_report.case_number }}
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="no-reports">No audit logs found</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="table-footer">
+        <div class="showing-entries">
+            Showing 1 to {{ audit_logs|length }} of {{ audit_logs|length }} entries
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Auditors List -->
+{% if show_auditors_list %}
+<div class="reports-table-container">
+    <div class="table-header">
+        <h2>Auditors</h2>
+        <div class="table-actions">
+            <button class="refresh-btn" id="refreshAuditorsBtn">
+                <i class="fas fa-sync-alt"></i> Refresh
+            </button>
+        </div>
+    </div>
+    
+    <div class="table-container">
+        <table class="reports-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Total Assigned</th>
+                    <th>Investigating</th>
+                    <th>Resolved</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for auditor in auditors %}
+                <tr>
+                    <td>{{ auditor.first_name }} {{ auditor.last_name }}</td>
+                    <td>{{ auditor.username }}</td>
+                    <td>{{ auditor.email }}</td>
+                    <td>{{ auditor.total_assigned }}</td>
+                    <td>{{ auditor.investigating }}</td>
+                    <td>{{ auditor.resolved }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="no-reports">No auditors found</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="table-footer">
+        <div class="showing-entries">
+            Showing 1 to {{ auditors|length }} of {{ auditors|length }} entries
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Reports Table - Only show for report views -->
+{% if show_reports_table %}
+<div class="reports-table-container">
+    <div class="table-header">
+        <h2>Recent Reports</h2>
+        <div class="table-actions">
+            <button class="refresh-btn" id="refreshReportsBtn">
+                <i class="fas fa-sync-alt"></i> Refresh
+            </button>
+            <button class="new-report-btn" id="newReportBtn">
+                <i class="fas fa-plus"></i> New Report
+            </button>
+        </div>
+    </div>
+    
+    <div class="table-container">
+        <table class="reports-table">
+            <thead>
+                <tr>
+                    <th>Report ID</th>
+                    <th>Allegation</th>
+                    <th>Department</th>
+                    <th>Date Occurred</th>
+                    <th>Date Reported</th>
+                    <th class="status-cell">Status</th>
+                    <th class="action-cell">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for report in recent_reports %}
+                <tr>
+                    <td class="compact-cell">{{ report.id }}</td>
+                    <td class="compact-cell" title="{{ report.report.report_title }}">{{ report.report.report_title|truncatechars:30 }}</td>
+                    <td class="compact-cell">{{ report.report.responsible_dept }}</td>
+                    <td class="compact-cell">{{ report.report.when_committed|date:"d/m/Y" }}</td>
+                    <td class="compact-cell">{{ report.date|date:"d/m/Y" }}</td>
+                    
+                    <td class="status-cell">
+                        <span class="status-badge status-{{ report.status_class }}">
+                            {{ report.status }}
+                        </span>
+                    </td>
+                    <td class="action-cell">
+                        <button class="action-btn view-btn" data-report-id="{{ report.id }}" data-report-type="{{ report.type }}">
+                            <i class="fas fa-eye"></i> View
+                        </button>
+                        {% if report.type == 'anonymous' and not report.audit_report %}
+                        <form method="POST" class="assign-form" action="{% url 'admin_dash' %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="report_id" value="{{ report.id }}">
+                            <select name="assigned_to" class="auditor-select" required>
+                                <option value="">Select an agent</option>
+                                {% for auditor in auditors %}
+                                <option value="{{ auditor.id }}">{{ auditor.first_name }} {{ auditor.last_name }}</option>
+                                {% endfor %}
+                            </select>
+                            <button type="submit" class="action-btn assign-btn">
+                                <i class="fas fa-user-plus"></i> Assign
+                            </button>
+                        </form>
+                        {% elif report.type == 'anonymous' and report.audit_report %}
+                        <span class="assigned-text">
+                            Assigned to: {{ report.audit_report.assigned_agent.get_full_name }}
+                        </span>
+                        {% elif report.type == 'audit' %}
+                        <div class="update-actions">
+                            <button class="action-btn update-btn" data-report-id="{{ report.id }}" data-report-type="{{ report.type }}">
+                                <i class="fas fa-edit"></i> Update
+                            </button>
+                        </div>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="no-reports">No reports found matching your criteria</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="table-footer">
+        <div class="showing-entries">
+            Showing {{ recent_reports|length }} of {{ total_reports }} entries
+        </div>
+    </div>
+</div>
+{% endif %}

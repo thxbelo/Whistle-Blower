@@ -1,0 +1,96 @@
+ERROR 2026-02-23 09:33:25,168 log Invalid HTTP_HOST header: '9.135.5.63:8001'. You may need to add '9.135.5.63' to ALLOWED_HOSTS.
+Traceback (most recent call last):
+  File "C:\Users\DELL\Desktop\jef\Most recent backup\whistleblow_django\env\Lib\site-packages\django\core\handlers\exception.py", line 55, in inner
+    response = get_response(request)
+  File "C:\Users\DELL\Desktop\jef\Most recent backup\whistleblow_django\env\Lib\site-packages\django\utils\deprecation.py", line 308, in __call__
+    response = self.process_request(request)
+  File "C:\Users\DELL\Desktop\jef\Most recent backup\whistleblow_django\env\Lib\site-packages\django\middleware\common.py", line 48, in process_request
+    host = request.get_host()
+  File "C:\Users\DELL\Desktop\jef\Most recent backup\whistleblow_django\env\Lib\site-packages\django\http\request.py", line 205, in get_host
+    raise DisallowedHost(msg)
+django.core.exceptions.DisallowedHost: Invalid HTTP_HOST header: '9.135.5.63:8001'. You may need to add '9.135.5.63' to ALLOWED_HOSTS.
+ERROR 2026-02-23 09:33:25,970 log Invalid HTTP_HOST header: '9.135.5.63:8001'. You may need to add '9.135.5.63' to ALLOWED_HOSTS.
+Traceback (most recent call last):
+  File "C:\Users\DELL\Desktop\jef\Most recent backup\whistleblow_django\env\Lib\site-packages\django\core\handlers\exception.py", line 55, in inner
+    response = get_response(request)
+  File "C:\Users\DELL\Desktop\jef\Most recent backup\whistleblow_django\env\Lib\site-packages\django\utils\deprecation.py", line 308, in __call__
+    response = self.process_request(request)
+  File "C:\Users\DELL\Desktop\jef\Most recent backup\whistleblow_django\env\Lib\site-packages\django\middleware\common.py", line 48, in process_request
+    host = request.get_host()
+  File "C:\Users\DELL\Desktop\jef\Most recent backup\whistleblow_django\env\Lib\site-packages\django\http\request.py", line 205, in get_host
+    raise DisallowedHost(msg)
+django.core.exceptions.DisallowedHost: Invalid HTTP_HOST header: '9.135.5.63:8001'. You may need to add '9.135.5.63' to ALLOWED_HOSTS.
+ERROR 2026-02-23 09:49:51,288 log Invalid HTTP_HOST header: '9.135.5.63:8001'. You may need to add '9.135.5.63' to ALLOWED_HOSTS.
+Traceback (most recent call last):
+  File "C:\Users\DELL\Desktop\jef\Most recent backup\whistleblow_django\env\Lib\site-packages\django\core\handlers\exception.py", line 55, in inner
+    response = get_response(request)
+  File "C:\Users\DELL\Desktop\jef\Most recent backup\whistleblow_django\env\Lib\site-packages\django\utils\deprecation.py", line 308, in __call__
+    response = self.process_request(request)
+  File "C:\Users\DELL\Desktop\jef\Most recent backup\whistleblow_django\env\Lib\site-packages\django\middleware\common.py", line 48, in process_request
+    host = request.get_host()
+  File "C:\Users\DELL\Desktop\jef\Most recent backup\whistleblow_django\env\Lib\site-packages\django\http\request.py", line 205, in get_host
+    raise DisallowedHost(msg)
+django.core.exceptions.DisallowedHost: Invalid HTTP_HOST header: '9.135.5.63:8001'. You may need to add '9.135.5.63' to ALLOWED_HOSTS.
+ERROR 2026-02-23 09:49:51,995 log Invalid HTTP_HOST header: '9.135.5.63:8001'. You may need to add '9.135.5.63' to ALLOWED_HOSTS.
+Traceback (most recent call last):
+  File "C:\Users\DELL\Desktop\jef\Most recent backup\whistleblow_django\env\Lib\site-packages\django\core\handlers\exception.py", line 55, in inner
+    response = get_response(request)
+  File "C:\Users\DELL\Desktop\jef\Most recent backup\whistleblow_django\env\Lib\site-packages\django\utils\deprecation.py", line 308, in __call__
+    response = self.process_request(request)
+  File "C:\Users\DELL\Desktop\jef\Most recent backup\whistleblow_django\env\Lib\site-packages\django\middleware\common.py", line 48, in process_request
+    host = request.get_host()
+  File "C:\Users\DELL\Desktop\jef\Most recent backup\whistleblow_django\env\Lib\site-packages\django\http\request.py", line 205, in get_host
+    raise DisallowedHost(msg)
+django.core.exceptions.DisallowedHost: Invalid HTTP_HOST header: '9.135.5.63:8001'. You may need to add '9.135.5.63' to ALLOWED_HOSTS.
+ERROR 2026-02-23 09:50:03,142 log Invalid HTTP_HOST header: '9.135.5.63:8001'. You may need to add '9.135.5.63' to ALLOWED_HOSTS.
+Traceback (most recent call last):
+  File "C:\Users\DELL\Desktop\jef\Most recent backup\whistleblow_django\env\Lib\site-packages\django\core\handlers\exception.py", line 55, in inner
+    response = get_response(request)
+  File "C:\Users\DELL\Desktop\jef\Most recent backup\whistleblow_django\env\Lib\site-packages\django\utils\deprecation.py", line 308, in __call__
+    response = self.process_request(request)
+  File "C:\Users\DELL\Desktop\jef\Most recent backup\whistleblow_django\env\Lib\site-packages\django\middleware\common.py", line 48, in process_request
+    host = request.get_host()
+  File "C:\Users\DELL\Desktop\jef\Most recent backup\whistleblow_django\env\Lib\site-packages\django\http\request.py", line 205, in get_host
+    raise DisallowedHost(msg)
+django.core.exceptions.DisallowedHost: Invalid HTTP_HOST header: '9.135.5.63:8001'. You may need to add '9.135.5.63' to ALLOWED_HOSTS.
+ERROR 2026-02-23 09:50:03,674 log Invalid HTTP_HOST header: '9.135.5.63:8001'. You may need to add '9.135.5.63' to ALLOWED_HOSTS.
+Traceback (most recent call last):
+  File "C:\Users\DELL\Desktop\jef\Most recent backup\whistleblow_django\env\Lib\site-packages\django\core\handlers\exception.py", line 55, in inner
+    response = get_response(request)
+  File "C:\Users\DELL\Desktop\jef\Most recent backup\whistleblow_django\env\Lib\site-packages\django\utils\deprecation.py", line 308, in __call__
+    response = self.process_request(request)
+  File "C:\Users\DELL\Desktop\jef\Most recent backup\whistleblow_django\env\Lib\site-packages\django\middleware\common.py", line 48, in process_request
+    host = request.get_host()
+  File "C:\Users\DELL\Desktop\jef\Most recent backup\whistleblow_django\env\Lib\site-packages\django\http\request.py", line 205, in get_host
+    raise DisallowedHost(msg)
+django.core.exceptions.DisallowedHost: Invalid HTTP_HOST header: '9.135.5.63:8001'. You may need to add '9.135.5.63' to ALLOWED_HOSTS.
+ERROR 2026-02-23 09:50:11,580 log Invalid HTTP_HOST header: '9.135.5.63:8001'. You may need to add '9.135.5.63' to ALLOWED_HOSTS.
+Traceback (most recent call last):
+  File "C:\Users\DELL\Desktop\jef\Most recent backup\whistleblow_django\env\Lib\site-packages\django\core\handlers\exception.py", line 55, in inner
+    response = get_response(request)
+  File "C:\Users\DELL\Desktop\jef\Most recent backup\whistleblow_django\env\Lib\site-packages\django\utils\deprecation.py", line 308, in __call__
+    response = self.process_request(request)
+  File "C:\Users\DELL\Desktop\jef\Most recent backup\whistleblow_django\env\Lib\site-packages\django\middleware\common.py", line 48, in process_request
+    host = request.get_host()
+  File "C:\Users\DELL\Desktop\jef\Most recent backup\whistleblow_django\env\Lib\site-packages\django\http\request.py", line 205, in get_host
+    raise DisallowedHost(msg)
+django.core.exceptions.DisallowedHost: Invalid HTTP_HOST header: '9.135.5.63:8001'. You may need to add '9.135.5.63' to ALLOWED_HOSTS.
+ERROR 2026-02-23 09:50:12,111 log Invalid HTTP_HOST header: '9.135.5.63:8001'. You may need to add '9.135.5.63' to ALLOWED_HOSTS.
+Traceback (most recent call last):
+  File "C:\Users\DELL\Desktop\jef\Most recent backup\whistleblow_django\env\Lib\site-packages\django\core\handlers\exception.py", line 55, in inner
+    response = get_response(request)
+  File "C:\Users\DELL\Desktop\jef\Most recent backup\whistleblow_django\env\Lib\site-packages\django\utils\deprecation.py", line 308, in __call__
+    response = self.process_request(request)
+  File "C:\Users\DELL\Desktop\jef\Most recent backup\whistleblow_django\env\Lib\site-packages\django\middleware\common.py", line 48, in process_request
+    host = request.get_host()
+  File "C:\Users\DELL\Desktop\jef\Most recent backup\whistleblow_django\env\Lib\site-packages\django\http\request.py", line 205, in get_host
+    raise DisallowedHost(msg)
+django.core.exceptions.DisallowedHost: Invalid HTTP_HOST header: '9.135.5.63:8001'. You may need to add '9.135.5.63' to ALLOWED_HOSTS.
+ERROR 2026-02-23 14:45:55,552 views Error sending message: NOT NULL constraint failed: whistleblow_app_auditmessage.recipient_id
+WARNING 2026-02-24 11:14:08,394 log Forbidden (CSRF token from POST incorrect.): /admin/login/
+WARNING 2026-03-03 05:59:24,782 log Forbidden (CSRF token missing.): /set-dark-mode/
+WARNING 2026-03-03 05:59:28,831 log Forbidden (CSRF token missing.): /set-dark-mode/
+WARNING 2026-03-04 15:58:58,409 log Forbidden (CSRF token from POST incorrect.): /login/
+WARNING 2026-03-04 18:28:38,747 log Forbidden (CSRF token from POST incorrect.): /login/
+WARNING 2026-03-04 18:28:43,381 log Forbidden (CSRF token from POST incorrect.): /login/
+WARNING 2026-03-04 18:29:28,487 log Forbidden (CSRF token from POST incorrect.): /login/

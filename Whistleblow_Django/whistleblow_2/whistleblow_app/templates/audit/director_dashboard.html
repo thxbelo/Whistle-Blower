@@ -1,0 +1,2100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manager's Dashboard - Whistleblower System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --bg-primary: #f0f2f5;
+            --bg-card: #ffffff;
+            --bg-header: #1a1a2e;
+            --text-primary: #2c3e50;
+            --text-secondary: #7f8c8d;
+            --text-muted: #bdc3c7;
+            --border-color: #e8eaed;
+            --accent-blue: #3498db;
+            --accent-green: #27ae60;
+            --accent-orange: #f39c12;
+            --accent-red: #e74c3c;
+            --accent-purple: #9b59b6;
+            --accent-teal: #1abc9c;
+            --shadow: 0 2px 12px rgba(0,0,0,0.08);
+            --shadow-hover: 0 4px 20px rgba(0,0,0,0.12);
+            --radius: 12px;
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0f0f1a;
+            --bg-card: #1a1a2e;
+            --bg-header: #0a0a15;
+            --text-primary: #ecf0f1;
+            --text-secondary: #bdc3c7;
+            --text-muted: #7f8c8d;
+            --border-color: #2c2c4a;
+            --shadow: 0 2px 12px rgba(0,0,0,0.3);
+            --shadow-hover: 0 4px 20px rgba(0,0,0,0.4);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        /* ========== HEADER ========== */
+        .dashboard-header {
+            background: var(--bg-header);
+            color: white;
+            padding: 16px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header-left h1 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .header-left .subtitle {
+            font-size: 0.8rem;
+            color: #8e94a0;
+            margin-top: 2px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .header-btn {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.15);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .header-btn:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .online-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            background: rgba(39,174,96,0.15);
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+
+        .online-dot {
+            width: 8px;
+            height: 8px;
+            background: #27ae60;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.2); }
+        }
+
+        /* ========== MAIN CONTENT ========== */
+        .dashboard-content {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        /* ========== SECTION HEADERS ========== */
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 32px 0 16px 0;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .section-header:first-child { margin-top: 0; }
+
+        .section-header i {
+            font-size: 1.2rem;
+            color: var(--accent-blue);
+        }
+
+        .section-header h2 {
+            font-size: 1.15rem;
+            font-weight: 600;
+        }
+
+        /* ========== STAT CARDS GRID ========== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            transition: all 0.3s;
+            border-left: 4px solid var(--accent-blue);
+        }
+
+        .stat-card:hover {
+            box-shadow: var(--shadow-hover);
+            transform: translateY(-2px);
+        }
+
+        .stat-card.green { border-left-color: var(--accent-green); }
+        .stat-card.orange { border-left-color: var(--accent-orange); }
+        .stat-card.red { border-left-color: var(--accent-red); }
+        .stat-card.purple { border-left-color: var(--accent-purple); }
+        .stat-card.teal { border-left-color: var(--accent-teal); }
+
+        .stat-card .stat-icon {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+            opacity: 0.7;
+        }
+
+        .stat-card .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .stat-card .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-card .stat-change {
+            font-size: 0.75rem;
+            margin-top: 6px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 8px;
+            border-radius: 12px;
+        }
+
+        .stat-change.up { background: rgba(39,174,96,0.1); color: #27ae60; }
+        .stat-change.down { background: rgba(231,76,60,0.1); color: #e74c3c; }
+
+        /* ========== CHART GRID ========== */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .chart-card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .chart-card.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .chart-card h3 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .chart-card h3 i {
+            color: var(--accent-blue);
+            font-size: 0.9rem;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-height: 320px;
+        }
+
+        /* ========== TABLES ========== */
+        .data-table-wrapper {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            overflow-x: auto;
+            margin-bottom: 20px;
+        }
+
+        .data-table-wrapper h3 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .data-table-wrapper h3 i { color: var(--accent-blue); }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        .data-table th {
+            background: var(--bg-primary);
+            padding: 10px 14px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-secondary);
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .data-table td {
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .data-table tr:hover td {
+            background: var(--bg-primary);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: white;
+        }
+
+        .badge-blue { background: var(--accent-blue); }
+        .badge-green { background: var(--accent-green); }
+        .badge-orange { background: var(--accent-orange); }
+        .badge-red { background: var(--accent-red); }
+        .badge-purple { background: var(--accent-purple); }
+        .badge-teal { background: var(--accent-teal); }
+
+        /* ========== RESOLUTION RATE GAUGE ========== */
+        .resolution-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        .rate-card {
+            text-align: center;
+            padding: 16px 10px;
+            background: var(--bg-primary);
+            border-radius: 10px;
+        }
+
+        .rate-card .rate-value {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--accent-blue);
+        }
+
+        .rate-card .rate-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        /* ========== TRAFFIC MONITOR ========== */
+        .traffic-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .traffic-card {
+            text-align: center;
+            padding: 20px;
+            background: var(--bg-primary);
+            border-radius: 10px;
+        }
+
+        .traffic-card .traffic-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+        }
+
+        .traffic-card .traffic-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .traffic-card.total .traffic-value { color: var(--accent-blue); }
+        .traffic-card.admin .traffic-value { color: var(--accent-green); }
+        .traffic-card.wb .traffic-value { color: var(--accent-orange); }
+
+        /* ========== SYSTEM HEALTH MINI CARDS ========== */
+        .health-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .health-card {
+            background: var(--bg-primary);
+            border-radius: 10px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .health-card .health-value {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .health-card .health-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        /* ========== RESPONSIVE ========== */
+        @media (max-width: 1200px) {
+            .charts-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 1024px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-header {
+                flex-direction: column;
+                gap: 12px;
+                padding: 12px 16px;
+            }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .resolution-grid { grid-template-columns: repeat(2, 1fr); }
+            .traffic-grid { grid-template-columns: 1fr; }
+            .dashboard-content { padding: 16px; }
+            .header-right { flex-wrap: wrap; justify-content: center; }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid { grid-template-columns: 1fr; }
+        }
+
+        /* ========== PRINT ========== */
+        @media print {
+            .dashboard-header { position: static; }
+            .header-btn, .dark-toggle { display: none !important; }
+            .stat-card, .chart-card, .data-table-wrapper { break-inside: avoid; }
+        }
+
+        /* ========== PRIORITY BADGES ========== */
+        .priority-high  { background: #e74c3c; color: white; }
+        .priority-medium{ background: #f39c12; color: white; }
+        .priority-low   { background: #27ae60; color: white; }
+
+        /* ========== ALL REPORTS FILTER BAR ========== */
+        .filter-bar {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            background: var(--bg-card);
+            padding: 16px 20px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 16px;
+            align-items: center;
+        }
+        .filter-bar input, .filter-bar select {
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: 0.85rem;
+            flex: 1;
+            min-width: 150px;
+        }
+        .filter-bar input:focus, .filter-bar select:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+        }
+        .filter-clear-btn {
+            padding: 8px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--bg-primary);
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        .filter-clear-btn:hover { background: var(--accent-red); color: white; border-color: var(--accent-red); }
+
+        /* ========== REPORT DETAIL MODAL ========== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.65);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-overlay.open { display: flex; }
+        .modal-box {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 0;
+            width: 92%;
+            max-width: 880px;
+            max-height: 92vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 24px;
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            background: var(--bg-card);
+            z-index: 1;
+        }
+        .modal-header h3 { font-size: 1rem; font-weight: 600; }
+        .modal-header .modal-ref { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.3rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+            padding: 4px 8px;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+        .modal-close:hover { background: var(--bg-primary); color: var(--text-primary); }
+        .modal-body { padding: 24px; }
+        .modal-section { margin-bottom: 22px; }
+        .modal-section h4 {
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+        }
+        .detail-field label {
+            font-size: 0.72rem;
+            color: var(--text-secondary);
+            display: block;
+            margin-bottom: 3px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        .detail-field .field-value {
+            font-size: 0.88rem;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+        .detail-field.full { grid-column: 1 / -1; }
+        .detail-field .field-value.narrative {
+            white-space: pre-wrap;
+            background: var(--bg-primary);
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 0.84rem;
+            font-weight: 400;
+            line-height: 1.65;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .modal-read-only-notice {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(52,152,219,0.08);
+            border: 1px solid rgba(52,152,219,0.25);
+            color: var(--accent-blue);
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 0.83rem;
+            margin-bottom: 20px;
+        }
+        .audit-trail-item {
+            display: flex;
+            gap: 10px;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.82rem;
+        }
+        .audit-trail-item:last-child { border-bottom: none; }
+        .audit-time  { color: var(--text-muted); white-space: nowrap; flex-shrink: 0; min-width: 130px; }
+        .audit-user  { font-weight: 600; color: var(--accent-blue); flex-shrink: 0; min-width: 90px; }
+        .audit-action{ color: var(--text-primary); }
+
+        /* ========== OVERDUE ROW HIGHLIGHT ========== */
+        tr.row-overdue td { background: rgba(231,76,60,0.06) !important; }
+        tr.row-overdue:hover td { background: rgba(231,76,60,0.1) !important; }
+
+        /* ========== MODAL LOADING STATE ========== */
+        .modal-spinner {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+        .modal-spinner i { font-size: 2rem; margin-bottom: 12px; display: block; animation: spin 1s linear infinite; }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        /* ========== NAV TABS ========== */
+        .nav-tabs {
+            display: flex;
+            gap: 4px;
+            background: var(--bg-card);
+            padding: 6px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 24px;
+            overflow-x: auto;
+        }
+
+        .nav-tab {
+            padding: 10px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            transition: all 0.2s;
+            white-space: nowrap;
+            border: none;
+            background: transparent;
+        }
+
+        .nav-tab:hover { background: var(--bg-primary); color: var(--text-primary); }
+        .nav-tab.active { background: var(--accent-blue); color: white; }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+    </style>
+</head>
+<body{% if request.user.is_authenticated and request.user.dark_mode %} data-theme="dark"{% endif %}>
+    <!-- HEADER -->
+    <div class="dashboard-header">
+        <div class="header-left">
+            <div>
+                <h1><i class="fas fa-shield-alt" style="margin-right:8px;"></i>Director Dashboard</h1>
+                <div class="subtitle">Whistleblower Reporting System - Executive Overview</div>
+            </div>
+        </div>
+        <div class="header-right">
+            <div class="online-indicator">
+                <div class="online-dot"></div>
+                <span id="liveOnlineCount">{{ total_online }}</span> Online
+            </div>
+            <a href="/analytics/" class="header-btn"><i class="fas fa-chart-bar"></i> Analytics</a>
+            <button class="header-btn dark-toggle" onclick="toggleDarkMode()">
+                <i class="fas fa-moon"></i>
+            </button>
+            <span style="font-size:0.85rem;">
+                <i class="fas fa-user-tie" style="margin-right:4px;"></i>
+                {{ current_user.first_name }} {{ current_user.last_name }}
+            </span>
+            <span id="liveUpdateIndicator" style="font-size:0.7rem; color:#27ae60; opacity:0.6; transition:opacity 0.3s;">
+                <i class="fas fa-sync-alt"></i> Live
+            </span>
+            <a href="{% url 'logout' %}" class="header-btn" style="background:rgba(231,76,60,0.2); border-color:rgba(231,76,60,0.3);">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </div>
+    </div>
+
+    <div class="dashboard-content">
+        <!-- NAVIGATION TABS -->
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showTab('overview')"><i class="fas fa-tachometer-alt"></i> Overview</button>
+            <button class="nav-tab" onclick="showTab('analytics')"><i class="fas fa-chart-line"></i> Analytics</button>
+            <button class="nav-tab" onclick="showTab('auditors')"><i class="fas fa-users"></i> Auditor Performance</button>
+            <button class="nav-tab" onclick="showTab('allreports')"><i class="fas fa-list-alt"></i> All Reports</button>
+            <button class="nav-tab" onclick="showTab('traffic')"><i class="fas fa-signal"></i> Live Traffic</button>
+            <button class="nav-tab" onclick="showTab('auditlogs')"><i class="fas fa-history"></i> Audit Logs</button>
+            <button class="nav-tab" onclick="showTab('system')"><i class="fas fa-heartbeat"></i> System Health</button>
+        </div>
+
+        <!-- ==================== TAB: OVERVIEW ==================== -->
+        <div id="tab-overview" class="tab-content active">
+            <div class="section-header">
+                <i class="fas fa-tachometer-alt"></i>
+                <h2>Executive Summary</h2>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon" style="color:var(--accent-blue);"><i class="fas fa-file-alt"></i></div>
+                    <div class="stat-value" id="statTotalReports">{{ total_reports }}</div>
+                    <div class="stat-label">Total Reports</div>
+                    <div class="stat-change" id="statReportsChange">
+                        <i class="fas fa-arrow-{% if reports_change_positive %}up{% else %}down{% endif %}"></i>
+                        {{ reports_change }}% this month
+                    </div>
+                </div>
+                <div class="stat-card orange">
+                    <div class="stat-icon" style="color:var(--accent-orange);"><i class="fas fa-search"></i></div>
+                    <div class="stat-value" id="statInvestigating">{{ investigating_reports }}</div>
+                    <div class="stat-label">Active Investigations</div>
+                </div>
+                <div class="stat-card" style="border-left-color:#e67e22;">
+                    <div class="stat-icon" style="color:#e67e22;"><i class="fas fa-clock"></i></div>
+                    <div class="stat-value" id="statPending">{{ pending_reports }}</div>
+                    <div class="stat-label">Pending Reviews</div>
+                </div>
+                <div class="stat-card green">
+                    <div class="stat-icon" style="color:var(--accent-green);"><i class="fas fa-check-circle"></i></div>
+                    <div class="stat-value" id="statResolved">{{ resolved_reports }}</div>
+                    <div class="stat-label">Resolved Cases</div>
+                    <div class="stat-change up" id="statResolutionRate"><i class="fas fa-percentage"></i> {{ resolution_rate }}% rate</div>
+                </div>
+                <div class="stat-card purple">
+                    <div class="stat-icon" style="color:var(--accent-purple);"><i class="fas fa-user-shield"></i></div>
+                    <div class="stat-value" id="statAuditors">{{ active_auditors }}/{{ total_auditors }}</div>
+                    <div class="stat-label">Active Auditors</div>
+                </div>
+                <div class="stat-card red">
+                    <div class="stat-icon" style="color:var(--accent-red);"><i class="fas fa-exclamation-triangle"></i></div>
+                    <div class="stat-value" id="statHighPriority">{{ high_priority_count }}</div>
+                    <div class="stat-label">High Priority Cases</div>
+                </div>
+                <div class="stat-card teal">
+                    <div class="stat-icon" style="color:var(--accent-teal);"><i class="fas fa-stopwatch"></i></div>
+                    <div class="stat-value" id="statAvgResolution">{{ avg_resolution_days }}d</div>
+                    <div class="stat-label">Avg Resolution Time</div>
+                </div>
+                <div class="stat-card green">
+                    <div class="stat-icon" style="color:var(--accent-green);"><i class="fas fa-signal"></i></div>
+                    <div class="stat-value" id="totalOnlineOverview">{{ total_online }}</div>
+                    <div class="stat-label">Users Online Now</div>
+                </div>
+            </div>
+
+            <!-- Quick Charts -->
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <h3><i class="fas fa-chart-line"></i> Monthly Trends</h3>
+                    <div class="chart-container"><canvas id="overviewTrendsChart"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <h3><i class="fas fa-chart-pie"></i> Status Distribution</h3>
+                    <div class="chart-container"><canvas id="overviewStatusChart"></canvas></div>
+                </div>
+            </div>
+
+            <!-- Overall Resolution Rate -->
+            <div class="chart-card" style="margin-bottom:20px;">
+                <h3><i class="fas fa-bullseye"></i> Resolution Rate by Timeframe</h3>
+                <div class="resolution-grid">
+                    <div class="rate-card">
+                        <div class="rate-value" id="rateWeek">{{ resolution_rates_by_timeframe.this_week }}%</div>
+                        <div class="rate-label" id="rateLabelWeek">{{ resolution_rates_by_timeframe.this_week_label }}</div>
+                    </div>
+                    <div class="rate-card">
+                        <div class="rate-value" id="rateMonth">{{ resolution_rates_by_timeframe.this_month }}%</div>
+                        <div class="rate-label" id="rateLabelMonth">{{ resolution_rates_by_timeframe.this_month_label }}</div>
+                    </div>
+                    <div class="rate-card">
+                        <div class="rate-value" id="rateQuarter">{{ resolution_rates_by_timeframe.this_quarter }}%</div>
+                        <div class="rate-label" id="rateLabelQuarter">{{ resolution_rates_by_timeframe.this_quarter_label }}</div>
+                    </div>
+                    <div class="rate-card">
+                        <div class="rate-value" id="rateAllTime">{{ resolution_rates_by_timeframe.all_time }}%</div>
+                        <div class="rate-label" id="rateLabelAllTime">{{ resolution_rates_by_timeframe.all_time_label }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- High Priority Reports Table -->
+            <div class="data-table-wrapper">
+                <h3><i class="fas fa-exclamation-circle" style="color:var(--accent-red);"></i> High Priority Cases</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Reference</th>
+                            <th>Title</th>
+                            <th>Department</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Assigned To</th>
+                            <th>Deadline</th>
+                            <th>Aging</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for report in recent_reports %}
+                        <tr {% if report.overdue %}class="row-overdue"{% endif %}>
+                            <td><strong>{{ report.id }}</strong></td>
+                            <td>{{ report.title }}</td>
+                            <td>{{ report.department }}</td>
+                            <td><span class="priority-{{ report.priority }} badge">{{ report.priority|capfirst }}</span></td>
+                            <td><span class="badge" style="background:{{ report.status_color }};">{{ report.status }}</span></td>
+                            <td>{{ report.assigned_to }}</td>
+                            <td>{{ report.investigation_deadline }}</td>
+                            <td><span class="badge {% if report.overdue %}badge-red{% else %}badge-blue{% endif %}">{{ report.aging_label }}</span></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="8" style="text-align:center; color:var(--text-muted); padding:30px;">No high-priority cases</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ==================== TAB: ANALYTICS ==================== -->
+        <div id="tab-analytics" class="tab-content">
+            <div class="section-header">
+                <i class="fas fa-chart-line"></i>
+                <h2>Detailed Analytics</h2>
+            </div>
+
+            <div class="charts-grid">
+                <div class="chart-card full-width">
+                    <h3><i class="fas fa-chart-area"></i> Reports Submitted vs Resolved (12 Months)</h3>
+                    <div class="chart-container"><canvas id="trendsChart"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <h3><i class="fas fa-building"></i> Reports by Department</h3>
+                    <div class="chart-container"><canvas id="departmentChart"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <h3><i class="fas fa-gavel"></i> Crime Categories</h3>
+                    <div class="chart-container"><canvas id="crimeChart"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <h3><i class="fas fa-hourglass-half"></i> Case Aging Analysis</h3>
+                    <div class="chart-container"><canvas id="agingChart"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <h3><i class="fas fa-chart-pie"></i> Status Breakdown</h3>
+                    <div class="chart-container"><canvas id="statusChart"></canvas></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== TAB: AUDITOR PERFORMANCE ==================== -->
+        <div id="tab-auditors" class="tab-content">
+            <div class="section-header">
+                <i class="fas fa-users"></i>
+                <h2>Auditor Performance</h2>
+            </div>
+
+            <!-- Resolution Rate Per Auditor Chart -->
+            <div class="charts-grid">
+                <div class="chart-card full-width">
+                    <h3><i class="fas fa-chart-bar"></i> Resolution Rate Per Auditor</h3>
+                    <div class="chart-container"><canvas id="auditorResolutionChart"></canvas></div>
+                </div>
+                <div class="chart-card full-width">
+                    <h3><i class="fas fa-clock"></i> Average Response Time (Hours)</h3>
+                    <div class="chart-container"><canvas id="responseTimeChart"></canvas></div>
+                </div>
+            </div>
+
+            <!-- Auditor Performance Table -->
+            <div class="data-table-wrapper">
+                <h3><i class="fas fa-table"></i> Auditor Performance Summary</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Auditor</th>
+                            <th>Total Assigned</th>
+                            <th>Resolved</th>
+                            <th>Investigating</th>
+                            <th>Pending</th>
+                            <th>Overdue</th>
+                            <th>Resolution Rate</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for auditor in auditor_performance_table %}
+                        <tr {% if auditor.overdue > 0 %}class="row-overdue"{% endif %}>
+                            <td><strong>{{ auditor.name }}</strong> <span style="color:var(--text-muted); font-size:0.8rem;">({{ auditor.username }})</span></td>
+                            <td>{{ auditor.total_assigned }}</td>
+                            <td><span class="badge badge-green">{{ auditor.resolved }}</span></td>
+                            <td><span class="badge badge-orange">{{ auditor.investigating }}</span></td>
+                            <td><span class="badge" style="background:#e67e22;">{{ auditor.pending }}</span></td>
+                            <td>
+                                {% if auditor.overdue > 0 %}
+                                    <span class="badge badge-red"><i class="fas fa-exclamation-triangle"></i> {{ auditor.overdue }}</span>
+                                {% else %}
+                                    <span style="color:var(--text-muted);">—</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div style="display:flex; align-items:center; gap:8px;">
+                                    <div style="flex:1; background:var(--bg-primary); border-radius:10px; height:8px; overflow:hidden;">
+                                        <div style="width:{{ auditor.resolution_rate }}%; height:100%; background:{% if auditor.resolution_rate >= 70 %}var(--accent-green){% elif auditor.resolution_rate >= 40 %}var(--accent-orange){% else %}var(--accent-red){% endif %}; border-radius:10px;"></div>
+                                    </div>
+                                    <span style="font-weight:600; font-size:0.85rem;">{{ auditor.resolution_rate }}%</span>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:30px;">No auditor data available</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Response Times Table -->
+            <div class="data-table-wrapper">
+                <h3><i class="fas fa-stopwatch"></i> Auditor Response Times</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Auditor</th>
+                            <th>Avg First Action (hours)</th>
+                            <th>Avg First Message (hours)</th>
+                            <th>Avg First Feedback (hours)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for auditor in auditor_response_data %}
+                        <tr>
+                            <td><strong>{{ auditor.name }}</strong></td>
+                            <td>
+                                {% if auditor.avg_response_hours != None %}
+                                    <span class="badge {% if auditor.avg_response_hours <= 24 %}badge-green{% elif auditor.avg_response_hours <= 72 %}badge-orange{% else %}badge-red{% endif %}">
+                                        {{ auditor.avg_response_hours }}h
+                                    </span>
+                                {% else %}
+                                    <span style="color:var(--text-muted);">N/A</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if auditor.avg_message_hours != None %}
+                                    <span class="badge {% if auditor.avg_message_hours <= 24 %}badge-green{% elif auditor.avg_message_hours <= 72 %}badge-orange{% else %}badge-red{% endif %}">
+                                        {{ auditor.avg_message_hours }}h
+                                    </span>
+                                {% else %}
+                                    <span style="color:var(--text-muted);">N/A</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if auditor.avg_feedback_hours != None %}
+                                    <span class="badge {% if auditor.avg_feedback_hours <= 48 %}badge-green{% elif auditor.avg_feedback_hours <= 96 %}badge-orange{% else %}badge-red{% endif %}">
+                                        {{ auditor.avg_feedback_hours }}h
+                                    </span>
+                                {% else %}
+                                    <span style="color:var(--text-muted);">N/A</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" style="text-align:center; color:var(--text-muted); padding:30px;">No response time data available</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ==================== TAB: ALL REPORTS ==================== -->
+        <div id="tab-allreports" class="tab-content">
+            <div class="section-header">
+                <i class="fas fa-list-alt"></i>
+                <h2>All Reports — Read-Only View</h2>
+                <span style="font-size:0.75rem; color:var(--text-muted); margin-left:auto; background:rgba(52,152,219,0.1); padding:4px 10px; border-radius:12px; color:var(--accent-blue);">
+                    <i class="fas fa-eye"></i> View Only — No modifications permitted
+                </span>
+            </div>
+
+            <!-- Filter Bar -->
+            <div class="filter-bar">
+                <input type="text" id="arSearch" placeholder="&#128269;  Search reference, title, department…" oninput="filterAllReports()">
+                <select id="arStatus" onchange="filterAllReports()">
+                    <option value="">All Statuses</option>
+                    <option value="new">New</option>
+                    <option value="investigating">Investigating</option>
+                    <option value="pending">Pending</option>
+                    <option value="resolved">Resolved</option>
+                    <option value="referred">Referred</option>
+                </select>
+                <select id="arPriority" onchange="filterAllReports()">
+                    <option value="">All Priorities</option>
+                    <option value="high">High</option>
+                    <option value="medium">Medium</option>
+                    <option value="low">Low</option>
+                </select>
+                <select id="arAging" onchange="filterAllReports()">
+                    <option value="">All Aging</option>
+                    <option value="overdue">Overdue</option>
+                    <option value="due_soon">Due Soon (≤ 7 days)</option>
+                    <option value="on_track">On Track</option>
+                    <option value="no_deadline">No Deadline</option>
+                </select>
+                <button class="filter-clear-btn" onclick="clearAllReportsFilter()"><i class="fas fa-times"></i> Clear</button>
+                <span id="arCount" style="font-size:0.82rem; color:var(--text-muted); white-space:nowrap;"></span>
+            </div>
+
+            <!-- Reports Table -->
+            <div class="data-table-wrapper">
+                <h3><i class="fas fa-folder-open"></i> All Reports <span id="arTableTitle"></span></h3>
+                <table class="data-table" id="allReportsTable">
+                    <thead>
+                        <tr>
+                            <th>Reference</th>
+                            <th>Title</th>
+                            <th>Department</th>
+                            <th>Category</th>
+                            <th>Status</th>
+                            <th>Priority</th>
+                            <th>Assigned To</th>
+                            <th>Deadline</th>
+                            <th>Aging</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="allReportsTbody">
+                        {% for r in all_reports_list %}
+                        <tr class="ar-row {% if r.is_overdue %}row-overdue{% endif %}"
+                            data-ref="{{ r.reference_number }}"
+                            data-title="{{ r.report_title|lower }}"
+                            data-dept="{{ r.responsible_dept|lower }}"
+                            data-status="{{ r.status }}"
+                            data-priority="{{ r.priority }}"
+                            data-aging="{% if r.is_overdue %}overdue{% elif not r.investigation_deadline %}no_deadline{% elif r.days_to_deadline != None and r.days_to_deadline <= 7 %}due_soon{% else %}on_track{% endif %}">
+                            <td><strong style="font-family:monospace; font-size:0.82rem;">{{ r.reference_number }}</strong></td>
+                            <td style="max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="{{ r.report_title }}">{{ r.report_title }}</td>
+                            <td>{{ r.responsible_dept }}</td>
+                            <td>{{ r.crime_category }}</td>
+                            <td>
+                                <span class="badge
+                                    {% if r.status == 'new' %}badge-blue
+                                    {% elif r.status == 'investigating' %}badge-orange
+                                    {% elif r.status == 'pending' %}badge-purple
+                                    {% elif r.status == 'resolved' %}badge-green
+                                    {% else %}badge-teal{% endif %}">
+                                    {{ r.status_display }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge priority-{{ r.priority }}">
+                                    {% if r.priority == 'high' %}<i class="fas fa-arrow-up"></i>{% elif r.priority == 'low' %}<i class="fas fa-arrow-down"></i>{% else %}<i class="fas fa-minus"></i>{% endif %}
+                                    {{ r.priority|title }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if r.assigned_agent %}{{ r.assigned_agent }}{% else %}<span style="color:var(--text-muted);">Unassigned</span>{% endif %}
+                            </td>
+                            <td style="white-space:nowrap; font-size:0.82rem;">
+                                {% if r.investigation_deadline %}
+                                    <span style="color:{% if r.is_overdue %}var(--accent-red){% else %}var(--text-primary){% endif %};">
+                                        {{ r.investigation_deadline }}
+                                    </span>
+                                {% else %}
+                                    <span style="color:var(--text-muted);">—</span>
+                                {% endif %}
+                            </td>
+                            <td style="white-space:nowrap; font-size:0.82rem;">
+                                {% if r.is_overdue %}
+                                    <span style="color:var(--accent-red); font-weight:600;"><i class="fas fa-exclamation-circle"></i> {{ r.aging_str }}</span>
+                                {% elif r.aging_str %}
+                                    <span style="color:var(--accent-green);">{{ r.aging_str }}</span>
+                                {% else %}
+                                    <span style="color:var(--text-muted);">{{ r.days_open }}d open</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <button class="header-btn" style="padding:5px 12px; font-size:0.78rem; background:rgba(52,152,219,0.15); border-color:rgba(52,152,219,0.3); color:var(--accent-blue);"
+                                    onclick="openReportDetail('{{ r.reference_number }}')">
+                                    <i class="fas fa-eye"></i> View
+                                </button>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="10" style="text-align:center; color:var(--text-muted); padding:30px;">No reports found</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ==================== TAB: LIVE TRAFFIC ==================== -->
+        <div id="tab-traffic" class="tab-content">
+            <div class="section-header">
+                <i class="fas fa-signal"></i>
+                <h2>Real-Time Traffic Monitor</h2>
+                <span style="font-size:0.75rem; color:var(--text-muted); margin-left:auto;">Auto-refreshes every 10 seconds</span>
+            </div>
+
+            <div class="traffic-grid">
+                <div class="traffic-card total">
+                    <div class="traffic-value" id="trafficTotal">{{ total_online }}</div>
+                    <div class="traffic-label"><i class="fas fa-users"></i> Total Online</div>
+                </div>
+                <div class="traffic-card admin">
+                    <div class="traffic-value" id="trafficAdmin">{{ admin_online }}</div>
+                    <div class="traffic-label"><i class="fas fa-user-shield"></i> Admin Users</div>
+                </div>
+                <div class="traffic-card wb">
+                    <div class="traffic-value" id="trafficWB">{{ whistleblower_online }}</div>
+                    <div class="traffic-label"><i class="fas fa-user-secret"></i> Whistleblowers</div>
+                </div>
+            </div>
+
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <h3><i class="fas fa-desktop"></i> Active Pages</h3>
+                    <div id="activePagesContainer">
+                        <p style="color:var(--text-muted); text-align:center; padding:20px;">Loading...</p>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <h3><i class="fas fa-user-check"></i> Online Admin Users</h3>
+                    <div id="onlineAdminContainer">
+                        <p style="color:var(--text-muted); text-align:center; padding:20px;">Loading...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== TAB: AUDIT LOGS ==================== -->
+        <div id="tab-auditlogs" class="tab-content">
+            <div class="section-header">
+                <i class="fas fa-history"></i>
+                <h2>Audit Log Analytics & Viewer</h2>
+            </div>
+
+            <!-- Audit Log Stats -->
+            <div class="stats-grid" style="margin-bottom:20px;">
+                <div class="stat-card">
+                    <div class="stat-icon" style="color:var(--accent-blue);"><i class="fas fa-database"></i></div>
+                    <div class="stat-value">{{ total_audit_logs }}</div>
+                    <div class="stat-label">Total Log Entries</div>
+                </div>
+                <div class="stat-card green">
+                    <div class="stat-icon" style="color:var(--accent-green);"><i class="fas fa-sign-in-alt"></i></div>
+                    <div class="stat-value">{{ total_logins }}</div>
+                    <div class="stat-label">Login Attempts (30d)</div>
+                </div>
+                <div class="stat-card red">
+                    <div class="stat-icon" style="color:var(--accent-red);"><i class="fas fa-times-circle"></i></div>
+                    <div class="stat-value">{{ failed_logins }}</div>
+                    <div class="stat-label">Failed Logins (30d)</div>
+                </div>
+            </div>
+
+            <div class="charts-grid">
+                <div class="chart-card full-width">
+                    <h3><i class="fas fa-chart-area"></i> System Activity (Last 30 Days)</h3>
+                    <div class="chart-container"><canvas id="activityChart"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <h3><i class="fas fa-list"></i> Action Type Distribution</h3>
+                    <div class="chart-container"><canvas id="actionTypeChart"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <h3><i class="fas fa-user-clock"></i> Most Active Users (30 Days)</h3>
+                    <div class="chart-container"><canvas id="activeUsersChart"></canvas></div>
+                </div>
+                <div class="chart-card full-width">
+                    <h3><i class="fas fa-clock"></i> Login Activity by Hour</h3>
+                    <div class="chart-container"><canvas id="peakHoursChart"></canvas></div>
+                </div>
+            </div>
+
+            <!-- Recent Audit Logs Table -->
+            <div class="data-table-wrapper">
+                <h3><i class="fas fa-list-alt"></i> Recent Audit Log Entries</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>User</th>
+                            <th>Action</th>
+                            <th>Details</th>
+                            <th>IP Address</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in recent_logs_data %}
+                        <tr>
+                            <td style="white-space:nowrap;">{{ log.timestamp }}</td>
+                            <td><strong>{{ log.user }}</strong></td>
+                            <td><span class="badge badge-blue">{{ log.action }}</span></td>
+                            <td style="max-width:400px; overflow:hidden; text-overflow:ellipsis;">{{ log.details }}</td>
+                            <td><code>{{ log.ip_address }}</code></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                <div style="margin-top:12px; text-align:center;">
+                    <a href="/admin/whistleblow_app/auditlog/" class="header-btn" style="background:var(--accent-blue); border:none; color:white; text-decoration:none;">
+                        <i class="fas fa-external-link-alt"></i> View All Audit Logs in Admin
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== TAB: SYSTEM HEALTH ==================== -->
+        <div id="tab-system" class="tab-content">
+            <div class="section-header">
+                <i class="fas fa-heartbeat"></i>
+                <h2>System Health & Overview</h2>
+            </div>
+
+            <div class="health-grid">
+                <div class="health-card">
+                    <div class="health-value">{{ total_users }}</div>
+                    <div class="health-label"><i class="fas fa-users"></i> Active Users</div>
+                </div>
+                <div class="health-card">
+                    <div class="health-value">{{ total_messages }}</div>
+                    <div class="health-label"><i class="fas fa-comments"></i> Total Messages</div>
+                </div>
+                <div class="health-card">
+                    <div class="health-value">{{ total_feedback }}</div>
+                    <div class="health-label"><i class="fas fa-comment-dots"></i> Feedback Entries</div>
+                </div>
+                <div class="health-card">
+                    <div class="health-value" style="color:var(--accent-red);">{{ unassigned_reports }}</div>
+                    <div class="health-label"><i class="fas fa-exclamation"></i> Unassigned Reports</div>
+                </div>
+                <div class="health-card">
+                    <div class="health-value">{{ no_evidence_reports }}</div>
+                    <div class="health-label"><i class="fas fa-paperclip"></i> No Evidence Attached</div>
+                </div>
+                <div class="health-card">
+                    <div class="health-value">{{ new_reports }}</div>
+                    <div class="health-label"><i class="fas fa-plus-circle"></i> New (Unprocessed)</div>
+                </div>
+            </div>
+
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <h3><i class="fas fa-user-tag"></i> Users by Role</h3>
+                    <div class="chart-container"><canvas id="rolesChart"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <h3><i class="fas fa-user-secret"></i> Reporter Identity</h3>
+                    <div class="chart-container"><canvas id="identityChart"></canvas></div>
+                </div>
+                <div class="chart-card full-width">
+                    <h3><i class="fas fa-building"></i> Department Active Workload (Open Cases)</h3>
+                    <div class="chart-container"><canvas id="workloadChart"></canvas></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== READ-ONLY REPORT DETAIL MODAL ==================== -->
+    <div class="modal-overlay" id="reportDetailModal" onclick="closeReportDetail(event)">
+        <div class="modal-box" id="reportDetailBox">
+            <div class="modal-header">
+                <div>
+                    <h3><i class="fas fa-eye" style="color:var(--accent-blue); margin-right:6px;"></i> Report Detail — Read Only</h3>
+                    <div class="modal-ref" id="modalRefDisplay"></div>
+                </div>
+                <button class="modal-close" onclick="document.getElementById('reportDetailModal').classList.remove('open')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <div class="modal-spinner">
+                    <i class="fas fa-circle-notch"></i>
+                    Loading report details…
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    // ========== SECURITY UTILITIES ==========
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+    const _originalFetch = window.fetch;
+    window.fetch = function(url, options = {}) {
+        if (options.method && options.method.toUpperCase() !== 'GET') {
+            const csrftoken = getCookie('csrftoken');
+            if (csrftoken) {
+                if (!options.headers) options.headers = {};
+                options.headers['X-CSRFToken'] = csrftoken;
+            }
+        }
+        return _originalFetch.call(this, url, options);
+    };
+    function escapeHtml(text) {
+        if (text === null || text === undefined) return '';
+        const div = document.createElement('div');
+        div.appendChild(document.createTextNode(String(text)));
+        return div.innerHTML;
+    }
+
+    // ========== DARK MODE ==========
+    function toggleDarkMode() {
+        const body = document.body;
+        const isDark = body.getAttribute('data-theme') === 'dark';
+        body.setAttribute('data-theme', isDark ? 'light' : 'dark');
+        const icon = document.querySelector('.dark-toggle i');
+        icon.className = isDark ? 'fas fa-moon' : 'fas fa-sun';
+        // Save preference to user's account
+        fetch('/set-dark-mode/', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({dark_mode: !isDark})
+        });
+        // Rebuild charts with appropriate colors
+        initAllCharts();
+    }
+
+    (function() {
+        // Initial state comes from server (data-theme set by Django template)
+        if (document.body.getAttribute('data-theme') === 'dark') {
+            const icon = document.querySelector('.dark-toggle i');
+            if (icon) icon.className = 'fas fa-sun';
+        }
+    })();
+
+    // ========== TAB NAVIGATION ==========
+    function showTab(tabName) {
+        document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+        document.getElementById('tab-' + tabName).classList.add('active');
+        event.target.closest('.nav-tab').classList.add('active');
+
+        // Initialize charts when tab becomes visible
+        setTimeout(() => initAllCharts(), 100);
+    }
+
+    // ========== CHART HELPERS ==========
+    function getThemeColors() {
+        const isDark = document.body.getAttribute('data-theme') === 'dark';
+        return {
+            text: isDark ? '#ecf0f1' : '#2c3e50',
+            grid: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)',
+            bg: isDark ? '#1a1a2e' : '#ffffff',
+        };
+    }
+
+    const chartInstances = {};
+
+    function createChart(id, config) {
+        if (chartInstances[id]) {
+            chartInstances[id].destroy();
+        }
+        const ctx = document.getElementById(id);
+        if (!ctx) return null;
+        const theme = getThemeColors();
+
+        // Apply theme to scales
+        if (config.options && config.options.scales) {
+            Object.values(config.options.scales).forEach(scale => {
+                if (!scale.ticks) scale.ticks = {};
+                scale.ticks.color = theme.text;
+                if (!scale.grid) scale.grid = {};
+                scale.grid.color = theme.grid;
+            });
+        }
+        if (config.options && config.options.plugins && config.options.plugins.legend) {
+            if (!config.options.plugins.legend.labels) config.options.plugins.legend.labels = {};
+            config.options.plugins.legend.labels.color = theme.text;
+        }
+
+        chartInstances[id] = new Chart(ctx, config);
+        return chartInstances[id];
+    }
+
+    // ========== INITIALIZE ALL CHARTS ==========
+    function initAllCharts() {
+        const theme = getThemeColors();
+
+        // Overview Trends
+        createChart('overviewTrendsChart', {
+            type: 'line',
+            data: {
+                labels: {{ months_labels|safe }},
+                datasets: [{
+                    label: 'Submitted',
+                    data: {{ reports_per_month|safe }},
+                    borderColor: '#3498db',
+                    backgroundColor: 'rgba(52,152,219,0.1)',
+                    fill: true, tension: 0.4, pointRadius: 3,
+                }, {
+                    label: 'Resolved',
+                    data: {{ resolved_per_month|safe }},
+                    borderColor: '#27ae60',
+                    backgroundColor: 'rgba(39,174,96,0.1)',
+                    fill: true, tension: 0.4, pointRadius: 3,
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { position: 'top' } },
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+
+        // Overview Status
+        createChart('overviewStatusChart', {
+            type: 'doughnut',
+            data: {
+                labels: {{ status_labels|safe }},
+                datasets: [{
+                    data: {{ status_counts|safe }},
+                    backgroundColor: ['#3498db', '#f39c12', '#e67e22', '#27ae60', '#9b59b6'],
+                    borderWidth: 2, borderColor: theme.bg,
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { position: 'bottom' } },
+                cutout: '60%',
+            }
+        });
+
+        // Full Trends Chart
+        createChart('trendsChart', {
+            type: 'line',
+            data: {
+                labels: {{ months_labels|safe }},
+                datasets: [{
+                    label: 'Reports Submitted',
+                    data: {{ reports_per_month|safe }},
+                    borderColor: '#3498db', backgroundColor: 'rgba(52,152,219,0.15)',
+                    fill: true, tension: 0.4, pointRadius: 4, pointHoverRadius: 6, borderWidth: 2.5,
+                }, {
+                    label: 'Reports Resolved',
+                    data: {{ resolved_per_month|safe }},
+                    borderColor: '#27ae60', backgroundColor: 'rgba(39,174,96,0.15)',
+                    fill: true, tension: 0.4, pointRadius: 4, pointHoverRadius: 6, borderWidth: 2.5,
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { position: 'top' } },
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+
+        // Department Chart
+        createChart('departmentChart', {
+            type: 'bar',
+            data: {
+                labels: {{ department_labels|safe }},
+                datasets: [{
+                    label: 'Reports',
+                    data: {{ department_counts|safe }},
+                    backgroundColor: 'rgba(52,152,219,0.7)',
+                    borderColor: '#3498db', borderWidth: 1, borderRadius: 6,
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                indexAxis: 'y',
+                plugins: { legend: { display: false } },
+                scales: { x: { beginAtZero: true } }
+            }
+        });
+
+        // Crime Chart
+        createChart('crimeChart', {
+            type: 'polarArea',
+            data: {
+                labels: {{ crime_category_labels|safe }},
+                datasets: [{
+                    data: {{ crime_category_counts|safe }},
+                    backgroundColor: [
+                        'rgba(231,76,60,0.7)', 'rgba(243,156,18,0.7)', 'rgba(52,152,219,0.7)',
+                        'rgba(155,89,182,0.7)', 'rgba(26,188,156,0.7)', 'rgba(149,165,166,0.7)'
+                    ],
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { position: 'bottom' } }
+            }
+        });
+
+        // Status Detail Chart
+        createChart('statusChart', {
+            type: 'doughnut',
+            data: {
+                labels: {{ status_labels|safe }},
+                datasets: [{
+                    data: {{ status_counts|safe }},
+                    backgroundColor: ['#3498db', '#f39c12', '#e67e22', '#27ae60', '#9b59b6'],
+                    borderWidth: 3, borderColor: theme.bg,
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { position: 'bottom' } },
+                cutout: '55%',
+            }
+        });
+
+        // Aging Chart — colors keyed to deadline-aware bucket labels
+        const _agingLabels = {{ aging_labels|safe }};
+        const _agingColors = _agingLabels.map(function(l) {
+            const ll = l.toLowerCase();
+            if (ll.includes('overdue'))        return 'rgba(231,76,60,0.85)';  // red
+            if (ll.includes('1 month') || (ll.includes('0') && ll.includes('30')))
+                                               return 'rgba(192,57,43,0.80)';  // dark-orange
+            if (ll.includes('1') && ll.includes('2') && ll.includes('month'))
+                                               return 'rgba(230,126,34,0.80)'; // orange
+            if (ll.includes('2') && ll.includes('3') && ll.includes('month'))
+                                               return 'rgba(241,196,15,0.80)'; // yellow
+            if (ll.includes('3+') || ll.includes('91'))
+                                               return 'rgba(39,174,96,0.85)';  // green
+            return 'rgba(149,165,166,0.70)';   // No Deadline Set — grey
+        });
+        createChart('agingChart', {
+            type: 'bar',
+            data: {
+                labels: _agingLabels,
+                datasets: [{
+                    label: 'Open Cases',
+                    data: {{ aging_counts|safe }},
+                    backgroundColor: _agingColors,
+                    borderRadius: 6,
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+
+        // Auditor Performance Chart — stacked (Resolved / Investigating / Pending)
+        createChart('auditorResolutionChart', {
+            type: 'bar',
+            data: {
+                labels: {{ auditor_names|safe }},
+                datasets: [{
+                    label: 'Resolved',
+                    data: {{ auditor_resolved|safe }},
+                    backgroundColor: 'rgba(39,174,96,0.8)',
+                    borderColor: '#27ae60', borderWidth: 1, borderRadius: 3,
+                }, {
+                    label: 'Investigating',
+                    data: {{ auditor_investigating|safe }},
+                    backgroundColor: 'rgba(243,156,18,0.8)',
+                    borderColor: '#f39c12', borderWidth: 1, borderRadius: 3,
+                }, {
+                    label: 'Pending',
+                    data: {{ auditor_pending|safe }},
+                    backgroundColor: 'rgba(231,76,60,0.8)',
+                    borderColor: '#e74c3c', borderWidth: 1, borderRadius: 3,
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { position: 'top' } },
+                scales: {
+                    y: { beginAtZero: true, stacked: true },
+                    x: { stacked: true }
+                }
+            }
+        });
+
+        // Response Time Chart
+        createChart('responseTimeChart', {
+            type: 'bar',
+            data: {
+                labels: {{ response_chart_names|safe }},
+                datasets: [{
+                    label: 'Avg Response (hours)',
+                    data: {{ response_chart_hours|safe }},
+                    backgroundColor: function(ctx) {
+                        const val = ctx.raw;
+                        if (val <= 24) return 'rgba(39,174,96,0.7)';
+                        if (val <= 72) return 'rgba(243,156,18,0.7)';
+                        return 'rgba(231,76,60,0.7)';
+                    },
+                    borderRadius: 6,
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                indexAxis: 'y',
+                plugins: { legend: { display: false } },
+                scales: { x: { beginAtZero: true, title: { display: true, text: 'Hours' } } }
+            }
+        });
+
+        // Activity Chart (daily, last 30 days)
+        createChart('activityChart', {
+            type: 'line',
+            data: {
+                labels: {{ activity_day_labels|safe }},
+                datasets: [{
+                    label: 'Actions',
+                    data: {{ activity_day_counts|safe }},
+                    borderColor: '#9b59b6', backgroundColor: 'rgba(155,89,182,0.15)',
+                    fill: true, tension: 0.4, pointRadius: 2, borderWidth: 2,
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+
+        // Action Type Distribution
+        createChart('actionTypeChart', {
+            type: 'bar',
+            data: {
+                labels: {{ action_type_labels|safe }},
+                datasets: [{
+                    label: 'Count',
+                    data: {{ action_type_counts|safe }},
+                    backgroundColor: 'rgba(26,188,156,0.7)',
+                    borderRadius: 4,
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                indexAxis: 'y',
+                plugins: { legend: { display: false } },
+                scales: { x: { beginAtZero: true } }
+            }
+        });
+
+        // Active Users
+        createChart('activeUsersChart', {
+            type: 'bar',
+            data: {
+                labels: {{ active_user_labels|safe }},
+                datasets: [{
+                    label: 'Actions',
+                    data: {{ active_user_counts|safe }},
+                    backgroundColor: 'rgba(52,152,219,0.7)',
+                    borderRadius: 4,
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                indexAxis: 'y',
+                plugins: { legend: { display: false } },
+                scales: { x: { beginAtZero: true } }
+            }
+        });
+
+        // Peak Hours
+        createChart('peakHoursChart', {
+            type: 'bar',
+            data: {
+                labels: {{ peak_hours_labels|safe }},
+                datasets: [{
+                    label: 'Logins',
+                    data: {{ peak_hours_counts|safe }},
+                    backgroundColor: 'rgba(243,156,18,0.6)',
+                    borderColor: '#f39c12', borderWidth: 1, borderRadius: 4,
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true }, x: { title: { display: true, text: 'Hour of Day' } } }
+            }
+        });
+
+        // Roles Chart
+        createChart('rolesChart', {
+            type: 'doughnut',
+            data: {
+                labels: {{ role_labels|safe }},
+                datasets: [{
+                    data: {{ role_counts|safe }},
+                    backgroundColor: ['#3498db', '#27ae60', '#9b59b6', '#e67e22', '#1abc9c'],
+                    borderWidth: 3, borderColor: theme.bg,
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { position: 'bottom' } },
+                cutout: '55%',
+            }
+        });
+
+        // Identity Chart
+        createChart('identityChart', {
+            type: 'doughnut',
+            data: {
+                labels: ['Anonymous', 'Identified'],
+                datasets: [{
+                    data: [{{ anonymous_count }}, {{ identified_count }}],
+                    backgroundColor: ['#95a5a6', '#3498db'],
+                    borderWidth: 3, borderColor: theme.bg,
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { position: 'bottom' } },
+                cutout: '55%',
+            }
+        });
+
+        // Workload Chart
+        createChart('workloadChart', {
+            type: 'bar',
+            data: {
+                labels: {{ dept_workload_labels|safe }},
+                datasets: [{
+                    label: 'Open Cases',
+                    data: {{ dept_workload_counts|safe }},
+                    backgroundColor: 'rgba(231,76,60,0.6)',
+                    borderColor: '#e74c3c', borderWidth: 1, borderRadius: 6,
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+    }
+
+    // ========== REAL-TIME TRAFFIC REFRESH ==========
+    function refreshTraffic() {
+        fetch('/director/traffic-api/')
+            .then(r => r.json())
+            .then(data => {
+                document.getElementById('trafficTotal').textContent = data.total_online;
+                document.getElementById('trafficAdmin').textContent = data.admin_online;
+                document.getElementById('trafficWB').textContent = data.whistleblower_online;
+                document.getElementById('liveOnlineCount').textContent = data.total_online;
+                document.getElementById('totalOnlineOverview').textContent = data.total_online;
+
+                // Active pages
+                const pagesHtml = data.active_pages && data.active_pages.length > 0
+                    ? '<table class="data-table"><thead><tr><th>Page</th><th>Visitors</th></tr></thead><tbody>' +
+                      data.active_pages.map(p =>
+                          '<tr><td><code>' + escapeHtml(p.page_url) + '</code></td><td><span class="badge badge-blue">' + escapeHtml(p.count) + '</span></td></tr>'
+                      ).join('') + '</tbody></table>'
+                    : '<p style="color:var(--text-muted); text-align:center; padding:20px;">No active pages</p>';
+                document.getElementById('activePagesContainer').innerHTML = pagesHtml;
+
+                // Admin users
+                const adminsHtml = data.admin_users && data.admin_users.length > 0
+                    ? '<table class="data-table"><thead><tr><th>User</th><th>Page</th><th>Last Active</th></tr></thead><tbody>' +
+                      data.admin_users.map(u =>
+                          '<tr><td><strong>' + escapeHtml(u.name) + '</strong></td><td><code>' + escapeHtml(u.page) + '</code></td><td>' + escapeHtml(u.last_activity) + '</td></tr>'
+                      ).join('') + '</tbody></table>'
+                    : '<p style="color:var(--text-muted); text-align:center; padding:20px;">No admin users online</p>';
+                document.getElementById('onlineAdminContainer').innerHTML = adminsHtml;
+            })
+            .catch(err => console.log('Traffic refresh error:', err));
+    }
+
+    // Refresh traffic every 10 seconds
+    setInterval(refreshTraffic, 10000);
+    // Initial load — fire immediately once DOM is ready
+    setTimeout(refreshTraffic, 100);
+
+    // ========== AUTO-LOGOUT (10 min inactivity) ==========
+    let inactivityTimer;
+    function resetInactivityTimer() {
+        clearTimeout(inactivityTimer);
+        inactivityTimer = setTimeout(() => {
+            window.location.href = '{% url "logout" %}';
+        }, 600000); // 10 minutes
+    }
+    ['mousemove', 'keypress', 'click', 'scroll', 'touchstart'].forEach(evt => {
+        document.addEventListener(evt, resetInactivityTimer);
+    });
+    resetInactivityTimer();
+
+    // ========== CONTINUOUS HOT-RELOAD ==========
+    // Fetches live dashboard data every 15 seconds and updates all stat cards
+    function refreshDashboardData() {
+        fetch('/director/dashboard-api/')
+            .then(r => r.json())
+            .then(data => {
+                // Update executive summary stat cards
+                var el;
+                el = document.getElementById('statTotalReports');
+                if (el) el.textContent = data.total_reports;
+
+                el = document.getElementById('statInvestigating');
+                if (el) el.textContent = data.investigating_reports;
+
+                el = document.getElementById('statPending');
+                if (el) el.textContent = data.pending_reports;
+
+                el = document.getElementById('statResolved');
+                if (el) el.textContent = data.resolved_reports;
+
+                el = document.getElementById('statResolutionRate');
+                if (el) el.innerHTML = '<i class="fas fa-percentage"></i> ' + data.resolution_rate + '% rate';
+
+                el = document.getElementById('statAuditors');
+                if (el) el.textContent = data.active_auditors + '/' + data.total_auditors;
+
+                el = document.getElementById('statHighPriority');
+                if (el) el.textContent = data.high_priority_count;
+
+                el = document.getElementById('statAvgResolution');
+                if (el) el.textContent = data.avg_resolution_days + 'd';
+
+                el = document.getElementById('totalOnlineOverview');
+                if (el) el.textContent = data.total_online;
+
+                // Update reports change indicator
+                el = document.getElementById('statReportsChange');
+                if (el) {
+                    var cls = data.reports_change_positive ? 'up' : 'down';
+                    var arrow = data.reports_change_positive ? 'up' : 'down';
+                    el.className = 'stat-change ' + cls;
+                    el.innerHTML = '<i class="fas fa-arrow-' + arrow + '"></i> ' + data.reports_change + '% this month';
+                }
+
+                // Update resolution rates by timeframe
+                if (data.resolution_rates) {
+                    var rr = data.resolution_rates;
+                    el = document.getElementById('rateWeek');
+                    if (el) el.textContent = rr.this_week + '%';
+                    el = document.getElementById('rateLabelWeek');
+                    if (el) el.textContent = rr.this_week_label;
+                    el = document.getElementById('rateMonth');
+                    if (el) el.textContent = rr.this_month + '%';
+                    el = document.getElementById('rateLabelMonth');
+                    if (el) el.textContent = rr.this_month_label;
+                    el = document.getElementById('rateQuarter');
+                    if (el) el.textContent = rr.this_quarter + '%';
+                    el = document.getElementById('rateLabelQuarter');
+                    if (el) el.textContent = rr.this_quarter_label;
+                    el = document.getElementById('rateAllTime');
+                    if (el) el.textContent = rr.all_time + '%';
+                    el = document.getElementById('rateLabelAllTime');
+                    if (el) el.textContent = rr.all_time_label;
+                }
+
+                // Flash the last-updated indicator
+                var indicator = document.getElementById('liveUpdateIndicator');
+                if (indicator) {
+                    indicator.textContent = 'Updated: ' + new Date().toLocaleTimeString();
+                    indicator.style.opacity = '1';
+                    setTimeout(function() { indicator.style.opacity = '0.6'; }, 2000);
+                }
+            })
+            .catch(function(err) { console.log('Dashboard refresh error:', err); });
+    }
+
+    // Hot-reload: refresh dashboard data every 15 seconds
+    setInterval(refreshDashboardData, 15000);
+    // Initial data refresh — fire immediately
+    setTimeout(refreshDashboardData, 100);
+
+    // ========== INIT ==========
+    document.addEventListener('DOMContentLoaded', function() {
+        initAllCharts();
+        updateArCount();
+    });
+
+    // ========== ALL REPORTS — FILTER / SEARCH ==========
+    function filterAllReports() {
+        var search   = (document.getElementById('arSearch').value   || '').toLowerCase();
+        var status   = (document.getElementById('arStatus').value   || '').toLowerCase();
+        var priority = (document.getElementById('arPriority').value || '').toLowerCase();
+        var aging    = (document.getElementById('arAging').value    || '').toLowerCase();
+
+        var rows = document.querySelectorAll('#allReportsTbody .ar-row');
+        var visible = 0;
+        rows.forEach(function(row) {
+            var rTitle  = (row.dataset.title    || '').toLowerCase();
+            var rRef    = (row.dataset.ref      || '').toLowerCase();
+            var rDept   = (row.dataset.dept     || '').toLowerCase();
+            var rStatus = (row.dataset.status   || '').toLowerCase();
+            var rPrio   = (row.dataset.priority || '').toLowerCase();
+            var rAging  = (row.dataset.aging    || '').toLowerCase();
+
+            var matchSearch   = !search   || rRef.includes(search) || rTitle.includes(search) || rDept.includes(search);
+            var matchStatus   = !status   || rStatus === status;
+            var matchPriority = !priority || rPrio === priority;
+            var matchAging    = !aging    || rAging === aging;
+
+            if (matchSearch && matchStatus && matchPriority && matchAging) {
+                row.style.display = '';
+                visible++;
+            } else {
+                row.style.display = 'none';
+            }
+        });
+        document.getElementById('arCount').textContent = visible + ' of ' + rows.length + ' reports';
+    }
+
+    function clearAllReportsFilter() {
+        document.getElementById('arSearch').value   = '';
+        document.getElementById('arStatus').value   = '';
+        document.getElementById('arPriority').value = '';
+        document.getElementById('arAging').value    = '';
+        filterAllReports();
+    }
+
+    function updateArCount() {
+        var rows = document.querySelectorAll('#allReportsTbody .ar-row');
+        document.getElementById('arCount').textContent = rows.length + ' reports total';
+    }
+
+    // ========== REPORT DETAIL MODAL ==========
+    function openReportDetail(referenceNumber) {
+        var modal = document.getElementById('reportDetailModal');
+        var body  = document.getElementById('modalBody');
+        var refEl = document.getElementById('modalRefDisplay');
+
+        // Show modal with loading spinner
+        modal.classList.add('open');
+        refEl.textContent = referenceNumber;
+        body.innerHTML = '<div class="modal-spinner"><i class="fas fa-circle-notch"></i>Loading report details…</div>';
+
+        fetch('/director/report-detail/' + encodeURIComponent(referenceNumber) + '/')
+            .then(function(r) {
+                if (!r.ok) throw new Error('HTTP ' + r.status);
+                return r.json();
+            })
+            .then(function(resp) {
+                if (!resp.success) throw new Error(resp.error || 'Unknown error');
+                renderReportDetail(resp.data);
+            })
+            .catch(function(err) {
+                body.innerHTML = '<div style="text-align:center; padding:40px; color:var(--accent-red);">' +
+                    '<i class="fas fa-exclamation-triangle" style="font-size:2rem; margin-bottom:12px; display:block;"></i>' +
+                    'Failed to load report: ' + escapeHtml(err.message) + '</div>';
+            });
+    }
+
+    function closeReportDetail(e) {
+        // Only close if clicking the dark overlay itself, not the modal box
+        if (e && e.target === document.getElementById('reportDetailModal')) {
+            document.getElementById('reportDetailModal').classList.remove('open');
+        }
+    }
+
+    // Close modal on Escape key
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            document.getElementById('reportDetailModal').classList.remove('open');
+        }
+    });
+
+    function renderReportDetail(d) {
+        var priorityColor = d.priority === 'high' ? '#e74c3c' : d.priority === 'low' ? '#27ae60' : '#f39c12';
+        var statusColors = { new:'#3498db', investigating:'#f39c12', pending:'#9b59b6', resolved:'#27ae60', referred:'#1abc9c' };
+        var statusColor = statusColors[d.status] || '#95a5a6';
+        var pLabel = (d.priority || 'medium');
+        pLabel = pLabel.charAt(0).toUpperCase() + pLabel.slice(1);
+
+        /* ---- helpers ---- */
+        function field(label, value, full) {
+            return '<div class="detail-field' + (full ? ' full' : '') + '"><label>' + label + '</label>' +
+                   '<div class="field-value">' + escapeHtml(String(value || '—')) + '</div></div>';
+        }
+        function narrativeField(label, value) {
+            return '<div class="detail-field full">' +
+                   (label ? '<label>' + label + '</label>' : '') +
+                   '<div class="field-value narrative">' + escapeHtml(String(value || '—')) + '</div></div>';
+        }
+        function section(title, inner) {
+            return '<div class="modal-section"><h4>' + title + '</h4>' + inner + '</div>';
+        }
+
+        /* ---- audit trail ---- */
+        var auditHtml = '';
+        if (d.audit_trail && d.audit_trail.length > 0) {
+            auditHtml = d.audit_trail.map(function(a) {
+                return '<div class="audit-trail-item">' +
+                    '<span class="audit-time">' + escapeHtml(a.timestamp) + '</span>' +
+                    '<span class="audit-user">' + escapeHtml(a.user) + '</span>' +
+                    '<span class="audit-action">' + escapeHtml(a.action) +
+                        (a.details ? ' — <em style="color:var(--text-muted);font-style:normal;">' + escapeHtml(a.details) + '</em>' : '') +
+                    '</span>' +
+                '</div>';
+            }).join('');
+        } else {
+            auditHtml = '<p style="color:var(--text-muted);font-size:0.85rem;">No audit trail entries.</p>';
+        }
+
+        /* ---- feedback history ---- */
+        var feedbackHtml = '';
+        if (d.feedback_history && d.feedback_history.length > 0) {
+            feedbackHtml = d.feedback_history.map(function(fb) {
+                return '<div class="audit-trail-item">' +
+                    '<span class="audit-time">' + escapeHtml(fb.date) + '</span>' +
+                    '<span class="audit-user">' + escapeHtml(fb.auditor) + '</span>' +
+                    '<span class="audit-action" style="white-space:pre-wrap;">' + escapeHtml(fb.notes) + '</span>' +
+                '</div>';
+            }).join('');
+        } else {
+            feedbackHtml = '<p style="color:var(--text-muted);font-size:0.85rem;">No submitted feedback on record.</p>';
+        }
+
+        /* ---- reporter block ---- */
+        var isAnonymous = !d.reporter_name && !d.reporter_email && !d.reporter_phone;
+        var reporterHtml;
+        if (isAnonymous) {
+            reporterHtml = '<div class="detail-field full"><div class="field-value" style="color:var(--text-muted);font-style:italic;">Anonymous — no contact details provided</div></div>';
+        } else {
+            reporterHtml = '<div class="detail-grid">' +
+                field('Full Name',  d.reporter_name  || '—') +
+                field('Email',      d.reporter_email || '—') +
+                field('Phone',      d.reporter_phone || '—') +
+            '</div>';
+        }
+
+        /* ---- deadline display ---- */
+        var deadlineDisplay = escapeHtml(d.investigation_deadline || 'Not set');
+        if (d.is_overdue) deadlineDisplay += ' <span style="color:var(--accent-red);font-weight:600;">(Overdue)</span>';
+
+        document.getElementById('modalRefDisplay').textContent = d.reference_number;
+        document.getElementById('modalBody').innerHTML =
+
+            /* Read-only notice */
+            '<div class="modal-read-only-notice">' +
+                '<i class="fas fa-lock"></i>' +
+                '<span>Read-only view — no changes can be made from the Director dashboard.</span>' +
+            '</div>' +
+
+            /* 1. Classification */
+            section('Report Classification',
+                '<div class="detail-grid">' +
+                    '<div class="detail-field"><label>Reference</label><div class="field-value" style="font-family:monospace;font-weight:600;">' + escapeHtml(d.reference_number) + '</div></div>' +
+                    field('Date Submitted', d.date_submitted) +
+                    field('Last Updated',   d.last_updated) +
+                    '<div class="detail-field"><label>Days Open</label><div class="field-value">' + escapeHtml(String(d.days_open)) + ' days</div></div>' +
+                    '<div class="detail-field full"><label>Report Title</label><div class="field-value" style="font-weight:600;">' + escapeHtml(d.report_title) + '</div></div>' +
+                    field('Department',     d.responsible_dept) +
+                    '<div class="detail-field"><label>Crime Category</label><div class="field-value">' + escapeHtml(d.crime_category) +
+                        (d.specify_other ? ' <em style="font-size:0.82rem;color:var(--text-muted);">(' + escapeHtml(d.specify_other) + ')</em>' : '') +
+                    '</div></div>' +
+                    '<div class="detail-field"><label>Status</label><div class="field-value"><span class="badge" style="background:' + statusColor + ';padding:4px 10px;">' + escapeHtml(d.status_display) + '</span></div></div>' +
+                    '<div class="detail-field"><label>Priority</label><div class="field-value"><span class="badge" style="background:' + priorityColor + ';padding:4px 10px;">' + pLabel + '</span></div></div>' +
+                '</div>'
+            ) +
+
+            /* 2. Incident Details */
+            section('Incident Details',
+                '<div class="detail-grid">' +
+                    field('When Committed',    d.when_committed) +
+                    field('Where Committed',   d.where_committed) +
+                    field('Financial Amount',  d.amount_involved) +
+                    field('Property Damaged',  d.property_damaged) +
+                '</div>' +
+                narrativeField('Persons / Entities Involved', d.who_involved)
+            ) +
+
+            /* 3. What Happened */
+            section('Report Narrative — What Happened',
+                narrativeField('', d.what_happened)
+            ) +
+
+            /* 4. Reporter Information */
+            section('Reporter Information', reporterHtml) +
+
+            /* 5. Evidence */
+            section('Evidence / Attachments',
+                '<div class="detail-field full"><div class="field-value">' +
+                    (d.has_evidence
+                        ? '<i class="fas fa-paperclip" style="color:var(--accent-green);margin-right:6px;"></i>Evidence file attached: <strong>' + escapeHtml(d.evidence_filename || 'file') + '</strong>'
+                        : '<span style="color:var(--text-muted);">No evidence file uploaded</span>') +
+                '</div></div>'
+            ) +
+
+            /* 6. Investigation */
+            section('Investigation Status',
+                '<div class="detail-grid">' +
+                    field('Assigned Auditor', d.assigned_agent) +
+                    field('Assigned On',      d.assigned_at) +
+                    '<div class="detail-field"><label>Investigation Deadline</label><div class="field-value">' + deadlineDisplay + '</div></div>' +
+                '</div>' +
+                (d.audit_notes ? narrativeField('Auditor Investigation Notes', d.audit_notes) : '')
+            ) +
+
+            /* 7. Feedback to Whistleblower */
+            section('Feedback Sent to Whistleblower',
+                '<div style="margin-bottom:8px;">' + feedbackHtml + '</div>' +
+                (d.feedback_notes ? narrativeField('Current Feedback Draft / Notes', d.feedback_notes) : '')
+            ) +
+
+            /* 8. Audit Trail */
+            section('System Audit Trail <span style="font-weight:400;font-size:0.78rem;color:var(--text-muted);">(last 30 events — auditor/senior messages excluded)</span>',
+                '<div>' + auditHtml + '</div>'
+            );
+    }
+    </script>
+
+    {% load static %}
+    {% include "sematics/inactivity_timer.html" %}
+</body>
+</html>

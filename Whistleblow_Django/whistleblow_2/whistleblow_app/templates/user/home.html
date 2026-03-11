@@ -1,0 +1,328 @@
+{% extends "sematics/base.html" %}
+{% load static %}
+
+{% block title %}
+  <title>Whistleblow - Secure Reporting</title>
+{% endblock title %}
+
+{% block content %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'style/home/style.css' %}">
+    
+    <!-- Responsive inline styles -->
+    <style>
+        /* Responsive adjustments for mobile */
+        @media (max-width: 768px) {
+            .header-container {
+                padding: 15px 20px;
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .logo-container {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .site-name {
+                font-size: 24px;
+            }
+            
+            .hero-content {
+                padding: 30px 20px;
+                margin: 0 15px;
+                max-width: 90%;
+            }
+            
+            .hero-content h1 {
+                font-size: 28px;
+                line-height: 1.3;
+            }
+            
+            .hero-content p {
+                font-size: 16px;
+                line-height: 1.5;
+            }
+            
+            .report-btn {
+                padding: 12px 30px;
+                font-size: 16px;
+                min-width: 200px;
+            }
+            
+            .whistle {
+                width: 40px;
+                height: 40px;
+                display: none; /* Hide on small screens for better performance */
+            }
+            
+            .whistle:first-child,
+            .whistle:nth-child(2) {
+                display: block; /* Show only 2 whistles on mobile */
+                width: 30px;
+                height: 30px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .hero-content h1 {
+                font-size: 24px;
+            }
+            
+            .hero-content p {
+                font-size: 14px;
+            }
+            
+            .report-btn {
+                padding: 10px 25px;
+                font-size: 14px;
+                min-width: 180px;
+            }
+            
+            .site-name {
+                font-size: 20px;
+            }
+            
+            .preloader-text {
+                font-size: 20px;
+            }
+            
+            .preloader-subtext {
+                font-size: 12px;
+            }
+        }
+        
+        /* Ensure images don't overflow */
+        img {
+            max-width: 100%;
+            height: auto;
+        }
+        
+        /* Prevent horizontal scroll */
+        body {
+            overflow-x: hidden;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Preloader -->
+    <div class="preloader" id="preloader">
+        <div class="preloader-content">
+            <div class="whistle-loader">
+                <div class="whistle-icon"></div>
+            </div>
+            <div class="sound-wave">
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+            <div class="preloader-text">Whistleblower</div>
+            <div class="preloader-subtext">Securely loading your reporting platform</div>
+        </div>
+    </div>
+
+    <!-- Main Header -->
+    <header class="header-container">
+        <div class="logo-container">
+            <img class="logo-placeholder" src="{% static 'imgs/logos.png' %}" alt="WB Logo" loading="lazy">
+            <h1 class="site-name">Whistleblower</h1>
+        </div>
+        <a class="report-btn" href="{% url 'report_anon' %}">Report Now</a>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="whistle" style="top: 20%; left: 15%;"></div>
+        <div class="whistle" style="top: 60%; left: 70%; animation-delay: 2s;"></div>
+        <div class="whistle" style="top: 30%; left: 50%; animation-delay: 4s;"></div>
+        <div class="whistle" style="top: 70%; left: 30%; animation-delay: 6s;"></div>
+
+        <!-- 3D floating geometric shapes -->
+        <div class="shapes-3d" aria-hidden="true">
+            <div class="shape shape-1"></div>
+            <div class="shape shape-2"></div>
+            <div class="shape shape-3"></div>
+            <div class="shape shape-4"></div>
+            <div class="shape shape-5"></div>
+            <div class="shape shape-6"></div>
+        </div>
+
+        <div class="hero-content">
+            <h1>Keep the City of Bulawayo Fraud and Corruption free!</h1>
+            <p>Stand up against fraud, waste, abuse, and corruption by reporting these issues anonymously or openly.</p>
+            <a class="report-btn" href="{% url 'report_anon' %}">Report Now</a>
+        </div>
+    </section>
+
+    <!-- Mission Section -->
+    <section class="mission-section">
+
+        <!-- Decorative top wave -->
+        <div class="mission-wave" aria-hidden="true">
+            <svg viewBox="0 0 1440 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M0,30 C360,60 1080,0 1440,30 L1440,0 L0,0 Z" fill="#f0f4f8"/>
+            </svg>
+        </div>
+
+        <div class="mission-inner">
+
+            <!-- Badge -->
+            <div class="mission-badge">OUR PURPOSE</div>
+
+            <!-- Animated heading -->
+            <h2 class="mission-title">
+                <span class="mission-word">Why</span>
+                <span class="mission-word">Whistleblowing</span>
+                <span class="mission-word mission-word--accent">Platform?</span>
+            </h2>
+
+            <!-- Divider line -->
+            <div class="mission-divider" aria-hidden="true">
+                <span></span><span class="mission-divider-dot"></span><span></span>
+            </div>
+
+            <!-- Two statement cards -->
+            <div class="mission-cards">
+
+                <div class="mission-card mission-card--1 features-intro-p features-intro-p--1">
+                    <div class="mission-card-icon" aria-hidden="true">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        </svg>
+                    </div>
+                    <p>To safeguard public interest and City resources from widespread fraud, waste, abuse and corruption.</p>
+                </div>
+
+                <div class="mission-card mission-card--2 features-intro-p features-intro-p--2">
+                    <div class="mission-card-icon" aria-hidden="true">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"/>
+                            <line x1="12" y1="8" x2="12" y2="12"/>
+                            <line x1="12" y1="16" x2="12.01" y2="16"/>
+                        </svg>
+                    </div>
+                    <p>To provide our stakeholders with an opportunity to make valuable contributions towards eradicating fraud, waste, abuse and corruption in the City of Bulawayo through a transparent and secure channel.</p>
+                </div>
+
+            </div>
+        </div>
+
+    </section>
+
+    <!-- Link to External JavaScript -->
+    <script src="{% static 'style/home/scripts.js' %}"></script>
+    
+    <!-- OPTIMIZED PRELOADER SCRIPT -->
+    <script>
+        // Optimized preloader hiding
+        (function() {
+            'use strict';
+            
+            var preloader = document.getElementById('preloader');
+            if (!preloader) return;
+            
+            function hidePreloader() {
+                preloader.style.opacity = '0';
+                preloader.style.visibility = 'hidden';
+                preloader.style.pointerEvents = 'none';
+                preloader.style.transition = 'opacity 0.3s ease, visibility 0.3s ease';
+                
+                setTimeout(function() {
+                    if (preloader.parentNode) {
+                        preloader.style.display = 'none';
+                    }
+                }, 300);
+            }
+            
+            if (document.readyState === 'interactive' || document.readyState === 'complete') {
+                setTimeout(hidePreloader, 100);
+            } else {
+                document.addEventListener('DOMContentLoaded', function() {
+                    setTimeout(hidePreloader, 200);
+                });
+            }
+            
+            window.addEventListener('load', function() {
+                setTimeout(hidePreloader, 100);
+            });
+            
+            setTimeout(hidePreloader, 400); // absolute fallback
+        })();
+        
+        // Responsive JavaScript enhancements
+        (function() {
+            'use strict';
+            
+            // Adjust whistle positions on window resize
+            function adjustWhistles() {
+                const width = window.innerWidth;
+                const whistles = document.querySelectorAll('.whistle');
+                
+                if (width < 768) {
+                    // Mobile adjustments
+                    whistles.forEach((whistle, index) => {
+                        if (index === 0) {
+                            whistle.style.top = '15%';
+                            whistle.style.left = '10%';
+                        } else if (index === 1) {
+                            whistle.style.top = '65%';
+                            whistle.style.left = '80%';
+                        }
+                    });
+                } else {
+                    // Desktop positions
+                    whistles[0].style.top = '20%';
+                    whistles[0].style.left = '15%';
+                    whistles[1].style.top = '60%';
+                    whistles[1].style.left = '70%';
+                    whistles[2].style.top = '30%';
+                    whistles[2].style.left = '50%';
+                    whistles[3].style.top = '70%';
+                    whistles[3].style.left = '30%';
+                }
+            }
+            
+            // Initialize on load and resize
+            window.addEventListener('load', adjustWhistles);
+            window.addEventListener('resize', adjustWhistles);
+            
+            // Scroll-triggered fade-in for features intro paragraphs
+            (function() {
+                var paras = document.querySelectorAll('.features-intro-p');
+                if (!paras.length) return;
+
+                if ('IntersectionObserver' in window) {
+                    var observer = new IntersectionObserver(function(entries) {
+                        entries.forEach(function(entry) {
+                            if (entry.isIntersecting) {
+                                entry.target.classList.add('visible');
+                                observer.unobserve(entry.target);
+                            }
+                        });
+                    }, { threshold: 0.2 });
+                    paras.forEach(function(p) { observer.observe(p); });
+                } else {
+                    // Fallback for old browsers
+                    paras.forEach(function(p) { p.classList.add('visible'); });
+                }
+            })();
+
+            // Touch device detection
+            if ('ontouchstart' in window || navigator.maxTouchPoints) {
+                document.body.classList.add('touch-device');
+            }
+
+        })();
+    </script>
+    
+</body>
+</html>
+{% endblock content %}

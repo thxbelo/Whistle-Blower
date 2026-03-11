@@ -1,0 +1,2968 @@
+{% extends "sematics/base.html" %}
+{% load static %}
+
+{% block title %}
+  <title>Whistleblow - Auditor Dashboard</title>
+{% endblock title %}
+
+{% block content %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'style/assigned/style.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+        
+        .modal-content {
+            background-color: #fff;
+            margin: 5% auto;
+            padding: 20px;
+            border-radius: 8px;
+            width: 80%;
+            max-width: 1000px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .close-modal {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .close-modal:hover {
+            color: #000;
+        }
+        
+        .report-details {
+            margin-top: 20px;
+        }
+        
+        .detail-row {
+            display: flex;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 15px;
+        }
+        
+        .detail-label {
+            font-weight: bold;
+            width: 200px;
+            color: #2c3e50;
+        }
+        
+        .detail-value {
+            flex: 1;
+            color: #34495e;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            justify-content: flex-end;
+        }
+        
+        .btn-feedback {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        .btn-submit {
+            background-color: #27ae60;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        .btn-draft {
+            background-color: #f39c12;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        .btn-close {
+            background-color: #95a5a6;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        /* Priority badges */
+        .priority-badge {
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: inline-block;
+        }
+        .priority-low    { background-color: #d5f5e3; color: #1e8449; }
+        .priority-medium { background-color: #fef9e7; color: #b7950b; }
+        .priority-high   { background-color: #fde8d8; color: #c0392b; }
+        .priority-critical { background-color: #f9ebea; color: #922b21; border: 1px solid #c0392b; }
+
+        /* Countdown timer */
+        .countdown-timer {
+            font-size: 12px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+        .countdown-ok      { color: #1e8449; }
+        .countdown-warning { color: #b7950b; }
+        .countdown-urgent  { color: #c0392b; }
+        .countdown-overdue { color: #922b21; background: #f9ebea; padding: 2px 6px; border-radius: 4px; }
+        .no-deadline       { color: #95a5a6; font-size: 12px; font-style: italic; }
+
+        /* Status badges */
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .status-new {
+            background-color: #3498db;
+            color: white;
+        }
+        
+        .status-investigating {
+            background-color: #f39c12;
+            color: white;
+        }
+        
+        .status-pending {
+            background-color: #e67e22;
+            color: white;
+        }
+        
+        .status-resolved {
+            background-color: #27ae60;
+            color: white;
+        }
+        
+        .status-overdue {
+            background-color: #e74c3c;
+            color: white;
+        }
+
+        /* Feedback and Action Comments List Styles */
+        .feedback-section {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .feedback-section h3 {
+            font-size: 16px;
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+
+        .feedback-item, .comment-item {
+            background-color: white;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+            margin-bottom: 15px;
+            transition: box-shadow 0.3s ease;
+        }
+
+        .feedback-item:hover, .comment-item:hover {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .feedback-header, .comment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .feedback-number, .comment-action {
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 14px;
+        }
+
+        .feedback-timestamp, .comment-timestamp {
+            font-size: 12px;
+            color: #7f8c8d;
+        }
+
+        .feedback-author, .comment-author {
+            font-size: 13px;
+            color: #34495e;
+            margin-bottom: 8px;
+        }
+
+        .feedback-text, .comment-text {
+            color: #2c3e50;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .no-feedback, .no-comments {
+            text-align: center;
+            padding: 30px;
+            color: #95a5a6;
+            font-style: italic;
+        }
+
+        body.dark-mode .feedback-section {
+            background-color: var(--card-bg);
+        }
+
+        body.dark-mode .feedback-item,
+        body.dark-mode .comment-item {
+            background-color: var(--card-bg);
+            border-color: var(--border-color);
+        }
+
+        body.dark-mode .feedback-header,
+        body.dark-mode .comment-header {
+            border-bottom-color: var(--border-color);
+        }
+
+        body.dark-mode .feedback-number,
+        body.dark-mode .comment-action,
+        body.dark-mode .feedback-text,
+        body.dark-mode .comment-text {
+            color: var(--text-primary);
+        }
+
+        body.dark-mode .feedback-author,
+        body.dark-mode .comment-author,
+        body.dark-mode .feedback-timestamp,
+        body.dark-mode .comment-timestamp {
+            color: var(--text-secondary);
+        }
+
+        /* Action buttons */
+        .action-btn {
+            padding: 5px 10px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-right: 5px;
+        }
+        
+        .feedback {
+            background-color: #3498db;
+            color: white;
+        }
+        
+        .view {
+            background-color: #7f8c8d;
+            color: white;
+        }
+        
+        /* Navigation styles - REVISED */
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .nav-links a {
+            text-decoration: none;
+            color: #2c3e50;
+            font-weight: 500;
+            padding: 10px 20px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            border: 1px solid transparent;
+        }
+        
+        .nav-links a.active, .nav-links a:hover {
+            background-color: #3498db;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
+        }
+        
+        /* User info styles - REVISED */
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #f8f9fa;
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+            box-shadow: 0 2px 8px rgba(52, 152, 219, 0.3);
+        }
+        
+        .user-name {
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 14px;
+        }
+        
+        .logout-form {
+            display: inline;
+            margin: 0;
+        }
+        
+        .logout-btn {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            border: none;
+            color: white;
+            cursor: pointer;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 12px;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            box-shadow: 0 2px 8px rgba(231, 76, 60, 0.3);
+        }
+        
+        .logout-btn:hover {
+            background: linear-gradient(135deg, #c0392b, #a93226);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(231, 76, 60, 0.4);
+            text-decoration: none;
+            color: white;
+        }
+        
+        .logout-btn:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 4px rgba(231, 76, 60, 0.3);
+        }
+        
+        /* Form styles for feedback modal */
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        /* Success/error messages */
+        .alert {
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+            display: none;
+        }
+        
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        /* Table improvements */
+        .reports-table-container {
+            margin-top: 20px;
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        .table-controls {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            align-items: center;
+        }
+        
+        .search-box {
+            position: relative;
+            width: 300px;
+        }
+        
+        .search-box input {
+            width: 100%;
+            padding: 10px 15px 10px 40px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .search-box i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #7f8c8d;
+        }
+        
+        .table-wrapper {
+            max-height: 500px;
+            overflow-y: auto;
+            border: 1px solid #eee;
+            border-radius: 4px;
+        }
+        
+        .reports-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .reports-table th {
+            background-color: #f8f9fa;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            padding: 12px 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #2c3e50;
+            border-bottom: 2px solid #dee2e6;
+        }
+        
+        .reports-table td {
+            padding: 10px 15px;
+            border-bottom: 1px solid #eee;
+            vertical-align: top;
+        }
+        
+        .reports-table tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .no-reports {
+            text-align: center;
+            padding: 30px;
+            color: #7f8c8d;
+            font-style: italic;
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+            gap: 5px;
+        }
+        
+        .pagination button {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            background: white;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        .pagination button.active {
+            background-color: #3498db;
+            color: white;
+            border-color: #3498db;
+        }
+        
+        .pagination button:hover:not(.active) {
+            background-color: #f8f9fa;
+        }
+        
+        .table-info {
+            margin-top: 10px;
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+        
+        /* Evidence download styles */
+        .evidence-download {
+            color: #3498db;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 8px 12px;
+            border: 1px solid #3498db;
+            border-radius: 4px;
+            transition: all 0.3s;
+        }
+        
+        .evidence-download:hover {
+            background-color: #3498db;
+            color: white;
+            text-decoration: none;
+        }
+        
+        .evidence-container {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+        
+        .evidence-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .file-icon {
+            font-size: 24px;
+            color: #3498db;
+        }
+        
+        .file-details {
+            flex: 1;
+        }
+        
+        .file-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .file-size {
+            color: #7f8c8d;
+            font-size: 12px;
+        }
+
+        /* Header container styling */
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 30px;
+            background: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-placeholder {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+        }
+
+        .site-name {
+            color: #2c3e50;
+            font-size: 24px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        /* Messages Modal Styles */
+        .messages-modal-content {
+            max-width: 600px;
+        }
+
+        .messages-container {
+            max-height: 400px;
+            overflow-y: auto;
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .message-item {
+            margin-bottom: 15px;
+            padding: 12px;
+            border-radius: 8px;
+            background-color: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .message-item.sent {
+            background-color: #e3f2fd;
+            margin-left: 20px;
+        }
+
+        .message-item.received {
+            background-color: #fff;
+            margin-right: 20px;
+        }
+
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 12px;
+        }
+
+        .message-sender {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .message-timestamp {
+            color: #7f8c8d;
+            font-style: italic;
+        }
+
+        .message-text {
+            color: #34495e;
+            line-height: 1.5;
+        }
+
+        .btn-message {
+            background-color: #9b59b6;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .btn-message:hover {
+            background-color: #8e44ad;
+        }
+
+        #newMessage {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            resize: vertical;
+        }
+
+        /* ==================== DARK MODE STYLES ==================== */
+
+        /* Dark mode toggle button */
+        .dark-mode-toggle {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 20px;
+            color: #2c3e50;
+            padding: 8px 12px;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+            margin-right: 15px;
+        }
+
+        .dark-mode-toggle:hover {
+            background-color: rgba(52, 152, 219, 0.1);
+            color: #3498db;
+        }
+
+        /* Dark mode color variables - Navy Blue Style */
+        body.dark-mode {
+            --bg-primary: #0a1929;
+            --bg-secondary: #132f4c;
+            --bg-tertiary: #1e3a5f;
+            --card-bg: #173151;
+            --text-primary: rgba(255, 255, 255, 0.87);
+            --text-secondary: rgba(255, 255, 255, 0.6);
+            --text-disabled: rgba(255, 255, 255, 0.38);
+            --border-color: rgba(96, 165, 250, 0.2);
+            --divider-color: rgba(96, 165, 250, 0.15);
+            --hover-bg: rgba(96, 165, 250, 0.1);
+            --shadow: rgba(0, 0, 0, 0.5);
+            --accent-blue: #60a5fa;
+            --accent-green: #5fad56;
+            --accent-orange: #ffc107;
+            --accent-red: #ef5350;
+            --accent-purple: #ba68c8;
+        }
+        /* Apply dark mode styles */
+        body.dark-mode {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        body.dark-mode .dark-mode-toggle {
+            color: var(--accent-orange);
+        }
+
+        body.dark-mode .dark-mode-toggle:hover {
+            background-color: var(--hover-bg);
+        }
+
+        body.dark-mode .header-container {
+            background: var(--bg-secondary) !important;
+            box-shadow: 0 2px 4px var(--shadow) !important;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        body.dark-mode .site-name,
+        body.dark-mode .nav-links a {
+            color: var(--text-primary);
+        }
+
+        body.dark-mode .user-info {
+            background: var(--bg-tertiary) !important;
+            border: 1px solid var(--border-color);
+        }
+
+        body.dark-mode .user-name {
+            color: var(--text-primary);
+        }
+
+        body.dark-mode .user-avatar {
+            background: var(--accent-blue) !important;
+            color: white;
+        }
+
+        body.dark-mode .logout-btn {
+            background-color: var(--accent-red);
+            color: white;
+        }
+
+        body.dark-mode .logout-btn:hover {
+            opacity: 0.9;
+        }
+
+        body.dark-mode .dashboard-container {
+            background-color: var(--bg-primary);
+        }
+
+        body.dark-mode .dashboard-header h1 {
+            color: var(--text-primary);
+        }
+
+        body.dark-mode .stat-card {
+            background-color: var(--card-bg) !important;
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 2px 4px var(--shadow);
+        }
+
+        body.dark-mode .stat-card:nth-child(1) .stat-value {
+            color: var(--accent-blue);
+        }
+
+        body.dark-mode .stat-card:nth-child(2) .stat-value {
+            color: var(--accent-orange);
+        }
+
+        body.dark-mode .stat-card:nth-child(3) .stat-value {
+            color: var(--accent-green);
+        }
+
+        body.dark-mode .stat-value {
+            color: var(--text-primary);
+        }
+
+        body.dark-mode .stat-label {
+            color: var(--text-secondary);
+        }
+
+        body.dark-mode .reports-table-container {
+            background-color: var(--card-bg) !important;
+            box-shadow: 0 2px 4px var(--shadow);
+            border: 1px solid var(--border-color);
+        }
+
+        body.dark-mode .reports-table th {
+            background-color: var(--bg-tertiary);
+            color: var(--text-primary);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        body.dark-mode .reports-table td {
+            border-bottom: 1px solid var(--divider-color);
+            color: var(--text-primary);
+        }
+
+        body.dark-mode .reports-table tr:hover {
+            background-color: var(--hover-bg);
+        }
+
+        body.dark-mode .view-btn {
+            background-color: var(--accent-blue);
+        }
+
+        body.dark-mode .view-btn:hover {
+            opacity: 0.9;
+        }
+
+        body.dark-mode .modal {
+            background-color: rgba(0, 0, 0, 0.7);
+        }
+
+        body.dark-mode .modal-content {
+            background-color: var(--card-bg);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 8px 16px var(--shadow);
+        }
+
+        body.dark-mode .detail-label {
+            color: var(--text-secondary);
+        }
+
+        body.dark-mode .detail-value {
+            color: var(--text-primary);
+        }
+
+        body.dark-mode .detail-row {
+            border-bottom: 1px solid var(--divider-color);
+        }
+
+        body.dark-mode textarea,
+        body.dark-mode input[type="text"],
+        body.dark-mode input[type="date"] {
+            background-color: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        body.dark-mode textarea:focus,
+        body.dark-mode input[type="text"]:focus,
+        body.dark-mode input[type="date"]:focus {
+            border-color: var(--accent-blue);
+            outline: none;
+        }
+
+        body.dark-mode .search-box input {
+            background-color: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        body.dark-mode .search-box input::placeholder {
+            color: var(--text-disabled);
+        }
+
+        body.dark-mode .close-modal {
+            color: var(--text-secondary);
+        }
+
+        body.dark-mode .close-modal:hover {
+            color: var(--text-primary);
+        }
+
+        body.dark-mode .no-reports {
+            color: var(--text-secondary);
+        }
+
+        body.dark-mode .table-wrapper {
+            border: 1px solid var(--border-color);
+        }
+
+        body.dark-mode .pagination button {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+
+        body.dark-mode .pagination button:hover {
+            background-color: var(--hover-bg);
+        }
+
+        body.dark-mode .pagination button.active {
+            background-color: var(--accent-blue);
+            border-color: var(--accent-blue);
+            color: white;
+        }
+
+        body.dark-mode .btn-feedback,
+        body.dark-mode .btn-submit {
+            background-color: var(--accent-green);
+        }
+
+        body.dark-mode .btn-feedback:hover,
+        body.dark-mode .btn-submit:hover {
+            opacity: 0.9;
+        }
+
+        body.dark-mode .btn-draft {
+            background-color: var(--accent-orange);
+        }
+
+        body.dark-mode .btn-draft:hover {
+            opacity: 0.9;
+        }
+
+        body.dark-mode .messages-container {
+            background-color: var(--bg-tertiary);
+        }
+
+        body.dark-mode .message-item {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+        }
+
+        body.dark-mode .message-sender {
+            color: var(--accent-blue);
+        }
+
+        body.dark-mode .message-text {
+            color: var(--text-primary);
+        }
+
+        body.dark-mode #newMessage {
+            background-color: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        body.dark-mode #newMessage:focus {
+            border-color: var(--accent-blue);
+            outline: none;
+        }
+
+        /* ===== COMPREHENSIVE DARK MODE - EVERYTHING DARK EXCEPT TEXT, BORDERS, ICONS ===== */
+
+        /* Preloader */
+        body.dark-mode .preloader {
+            background-color: var(--bg-primary);
+        }
+
+        body.dark-mode .preloader-content {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+        }
+
+        body.dark-mode .preloader-text,
+        body.dark-mode .preloader-subtext {
+            color: var(--text-primary);
+        }
+
+        /* All containers and wrappers */
+        body.dark-mode .container,
+        body.dark-mode .wrapper,
+        body.dark-mode .content,
+        body.dark-mode .main-content,
+        body.dark-mode .page-wrapper {
+            background-color: var(--bg-primary);
+        }
+
+        /* All cards and panels */
+        body.dark-mode .card,
+        body.dark-mode .panel,
+        body.dark-mode .box,
+        body.dark-mode .widget {
+            background-color: var(--card-bg);
+            border-color: var(--border-color);
+        }
+
+        /* Sidebar */
+        body.dark-mode .sidebar,
+        body.dark-mode .side-nav,
+        body.dark-mode .menu {
+            background-color: var(--bg-secondary);
+            border-color: var(--border-color);
+        }
+
+        /* Footer */
+        body.dark-mode .footer,
+        body.dark-mode footer {
+            background-color: var(--bg-secondary);
+            color: var(--text-secondary);
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* All form elements backgrounds */
+        body.dark-mode input,
+        body.dark-mode textarea,
+        body.dark-mode select,
+        body.dark-mode input[type="text"],
+        body.dark-mode input[type="email"],
+        body.dark-mode input[type="password"],
+        body.dark-mode input[type="number"],
+        body.dark-mode input[type="search"],
+        body.dark-mode input[type="tel"],
+        body.dark-mode input[type="url"],
+        body.dark-mode input[type="datetime-local"] {
+            background-color: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        body.dark-mode input::placeholder,
+        body.dark-mode textarea::placeholder {
+            color: var(--text-disabled);
+        }
+
+        /* Dropdown options */
+        body.dark-mode select,
+        body.dark-mode option {
+            background-color: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        /* All alerts and notifications */
+        body.dark-mode .alert,
+        body.dark-mode .notification,
+        body.dark-mode .message,
+        body.dark-mode .toast {
+            background-color: var(--card-bg);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        body.dark-mode .alert-success {
+            background-color: rgba(95, 173, 86, 0.2);
+            border-color: var(--accent-green);
+            color: var(--accent-green);
+        }
+
+        body.dark-mode .alert-error,
+        body.dark-mode .alert-danger {
+            background-color: rgba(239, 83, 80, 0.2);
+            border-color: var(--accent-red);
+            color: var(--accent-red);
+        }
+
+        body.dark-mode .alert-warning {
+            background-color: rgba(255, 193, 7, 0.2);
+            border-color: var(--accent-orange);
+            color: var(--accent-orange);
+        }
+
+        body.dark-mode .alert-info {
+            background-color: rgba(96, 165, 250, 0.2);
+            border-color: var(--accent-blue);
+            color: var(--accent-blue);
+        }
+
+        /* Pagination */
+        body.dark-mode .page-item,
+        body.dark-mode .page-link,
+        body.dark-mode .page-btn {
+            background-color: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        body.dark-mode .page-item.active,
+        body.dark-mode .page-link.active,
+        body.dark-mode .page-btn.active {
+            background-color: var(--accent-blue);
+            color: white;
+            border-color: var(--accent-blue);
+        }
+
+        body.dark-mode .page-item:hover,
+        body.dark-mode .page-link:hover,
+        body.dark-mode .page-btn:hover {
+            background-color: var(--hover-bg);
+            border-color: var(--accent-blue);
+        }
+
+        /* Badges and chips */
+        body.dark-mode .badge,
+        body.dark-mode .chip,
+        body.dark-mode .tag,
+        body.dark-mode .label {
+            background-color: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        /* Priority badges - dark mode (must beat body.dark-mode span { color: inherit }) */
+        body.dark-mode .priority-low {
+            background-color: rgba(30, 132, 73, 0.2) !important;
+            color: #5fad56 !important;
+        }
+        body.dark-mode .priority-medium {
+            background-color: rgba(183, 149, 11, 0.2) !important;
+            color: #ffc107 !important;
+        }
+        body.dark-mode .priority-high {
+            background-color: rgba(192, 57, 43, 0.2) !important;
+            color: #ef5350 !important;
+        }
+        body.dark-mode .priority-critical {
+            background-color: rgba(146, 43, 33, 0.2) !important;
+            color: #ef5350 !important;
+            border: 1px solid #ef5350 !important;
+        }
+
+        /* Status badges for assigned.html */
+        body.dark-mode .status-new {
+            background-color: rgba(74, 158, 255, 0.15);
+            color: var(--accent-blue);
+            border: 1px solid var(--accent-blue);
+        }
+
+        body.dark-mode .status-investigating {
+            background-color: rgba(255, 193, 7, 0.15);
+            color: var(--accent-orange);
+            border: 1px solid var(--accent-orange);
+        }
+
+        body.dark-mode .status-pending {
+            background-color: rgba(95, 173, 86, 0.15);
+            color: var(--accent-green);
+            border: 1px solid var(--accent-green);
+        }
+
+        body.dark-mode .status-resolved {
+            background-color: rgba(95, 173, 86, 0.2);
+            color: var(--accent-green);
+            border: 1px solid var(--accent-green);
+        }
+
+        body.dark-mode .status-referred {
+            background-color: rgba(239, 83, 80, 0.15);
+            color: var(--accent-red);
+            border: 1px solid var(--accent-red);
+        }
+
+        /* Accordion and collapsible */
+        body.dark-mode .accordion,
+        body.dark-mode .collapse,
+        body.dark-mode .accordion-header,
+        body.dark-mode .accordion-body {
+            background-color: var(--card-bg);
+            border-color: var(--border-color);
+            color: var(--text-primary);
+        }
+
+        /* Tabs */
+        body.dark-mode .tabs,
+        body.dark-mode .tab-content,
+        body.dark-mode .tab-pane {
+            background-color: var(--card-bg);
+            color: var(--text-primary);
+        }
+
+        body.dark-mode .tab,
+        body.dark-mode .tab-link {
+            background-color: var(--bg-tertiary);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+
+        body.dark-mode .tab.active,
+        body.dark-mode .tab-link.active {
+            background-color: var(--card-bg);
+            color: var(--accent-blue);
+            border-bottom-color: var(--accent-blue);
+        }
+
+        /* Progress bars */
+        body.dark-mode .progress,
+        body.dark-mode .progress-bar {
+            background-color: var(--bg-tertiary);
+        }
+
+        body.dark-mode .progress-bar-fill {
+            background-color: var(--accent-blue);
+        }
+
+        /* Tooltips */
+        body.dark-mode .tooltip,
+        body.dark-mode [data-tooltip]::after {
+            background-color: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        /* Dropdown menus */
+        body.dark-mode .dropdown,
+        body.dark-mode .dropdown-menu,
+        body.dark-mode .dropdown-content {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+
+        body.dark-mode .dropdown-item {
+            color: var(--text-primary);
+        }
+
+        body.dark-mode .dropdown-item:hover {
+            background-color: var(--hover-bg);
+        }
+
+        /* List groups */
+        body.dark-mode .list-group,
+        body.dark-mode .list-group-item {
+            background-color: var(--card-bg);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        body.dark-mode .list-group-item:hover {
+            background-color: var(--hover-bg);
+        }
+
+        /* Breadcrumbs */
+        body.dark-mode .breadcrumb {
+            background-color: var(--card-bg);
+            color: var(--text-secondary);
+        }
+
+        body.dark-mode .breadcrumb-item {
+            color: var(--text-secondary);
+        }
+
+        body.dark-mode .breadcrumb-item.active {
+            color: var(--text-primary);
+        }
+
+        /* Spinners and loaders */
+        body.dark-mode .spinner,
+        body.dark-mode .loader,
+        body.dark-mode .loading {
+            border-color: var(--border-color);
+            border-top-color: var(--accent-blue);
+        }
+
+        /* Code blocks */
+        body.dark-mode code,
+        body.dark-mode pre {
+            background-color: var(--bg-tertiary);
+            color: var(--accent-green);
+            border: 1px solid var(--border-color);
+        }
+
+        /* Blockquotes */
+        body.dark-mode blockquote {
+            background-color: var(--bg-tertiary);
+            border-left: 4px solid var(--accent-blue);
+            color: var(--text-primary);
+        }
+
+        /* HR lines */
+        body.dark-mode hr {
+            border-color: var(--divider-color);
+        }
+
+        /* Links */
+        body.dark-mode a {
+            color: var(--accent-blue);
+        }
+
+        body.dark-mode a:hover {
+            color: var(--accent-green);
+        }
+
+        /* Scrollbars */
+        body.dark-mode ::-webkit-scrollbar {
+            background-color: var(--bg-secondary);
+            width: 12px;
+        }
+
+        body.dark-mode ::-webkit-scrollbar-track {
+            background-color: var(--bg-secondary);
+        }
+
+        body.dark-mode ::-webkit-scrollbar-thumb {
+            background-color: var(--bg-tertiary);
+            border-radius: 6px;
+            border: 2px solid var(--bg-secondary);
+        }
+
+        body.dark-mode ::-webkit-scrollbar-thumb:hover {
+            background-color: var(--accent-blue);
+        }
+
+        /* Popovers */
+        body.dark-mode .popover {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+
+        /* Carousels */
+        body.dark-mode .carousel,
+        body.dark-mode .carousel-item {
+            background-color: var(--bg-primary);
+        }
+
+        /* Wells and jumbotrons */
+        body.dark-mode .well,
+        body.dark-mode .jumbotron {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+        }
+
+        /* Legends in forms */
+        body.dark-mode legend,
+        body.dark-mode fieldset {
+            color: var(--text-primary);
+            border-color: var(--border-color);
+        }
+
+        /* Disabled elements */
+        body.dark-mode :disabled,
+        body.dark-mode .disabled {
+            opacity: 0.5;
+            color: var(--text-disabled);
+        }
+
+        /* File inputs */
+        body.dark-mode input[type="file"] {
+            background-color: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        body.dark-mode input[type="file"]::file-selector-button {
+            background-color: var(--accent-blue);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        /* Checkboxes and radio buttons */
+        body.dark-mode input[type="checkbox"],
+        body.dark-mode input[type="radio"] {
+            accent-color: var(--accent-blue);
+        }
+
+        /* Range inputs */
+        body.dark-mode input[type="range"] {
+            accent-color: var(--accent-blue);
+        }
+
+        /* Ensure all text elements are light colored */
+        body.dark-mode p,
+        body.dark-mode span,
+        body.dark-mode div,
+        body.dark-mode h1, body.dark-mode h2, body.dark-mode h3,
+        body.dark-mode h4, body.dark-mode h5, body.dark-mode h6,
+        body.dark-mode li,
+        body.dark-mode td,
+        body.dark-mode th {
+            color: inherit;
+        }
+
+        /* Ensure icons remain visible */
+        body.dark-mode i,
+        body.dark-mode .icon,
+        body.dark-mode .fa,
+        body.dark-mode .fas,
+        body.dark-mode .far,
+        body.dark-mode .fal,
+        body.dark-mode .fab {
+            color: inherit;
+        }
+
+        /* Action buttons */
+        body.dark-mode .action-btn {
+            background-color: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        body.dark-mode .action-btn:hover {
+            background-color: var(--hover-bg);
+            border-color: var(--accent-blue);
+        }
+
+        body.dark-mode .action-btn.feedback {
+            background-color: rgba(96, 165, 250, 0.15);
+            color: var(--accent-blue);
+            border: 1px solid var(--accent-blue);
+        }
+
+        body.dark-mode .action-btn.feedback:hover {
+            background-color: rgba(96, 165, 250, 0.25);
+        }
+
+        body.dark-mode .action-btn.view {
+            background-color: rgba(95, 173, 86, 0.15);
+            color: var(--accent-green);
+            border: 1px solid var(--accent-green);
+        }
+
+        body.dark-mode .action-btn.view:hover {
+            background-color: rgba(95, 173, 86, 0.25);
+        }
+
+        body.dark-mode .action-btn.resolve {
+            background-color: rgba(95, 173, 86, 0.15);
+            color: var(--accent-green);
+            border: 1px solid var(--accent-green);
+        }
+
+        body.dark-mode .action-btn.resolve:hover {
+            background-color: rgba(95, 173, 86, 0.25);
+        }
+
+        body.dark-mode .action-btn.flag {
+            background-color: rgba(239, 83, 80, 0.15);
+            color: var(--accent-red);
+            border: 1px solid var(--accent-red);
+        }
+
+        body.dark-mode .action-btn.flag:hover {
+            background-color: rgba(239, 83, 80, 0.25);
+        }
+
+        /* Stats cards percentage change */
+        body.dark-mode .stat-change {
+            color: var(--text-secondary);
+        }
+
+        body.dark-mode .stat-change.positive {
+            color: var(--accent-green);
+        }
+
+        body.dark-mode .stat-change.negative {
+            color: var(--accent-red);
+        }
+
+        /* Date filter controls */
+        body.dark-mode .date-filters,
+        body.dark-mode .filter-controls {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+        }
+
+        body.dark-mode .date-filter {
+            background-color: var(--bg-tertiary) !important;
+            border: 1px solid var(--border-color) !important;
+            box-shadow: none !important;
+        }
+
+        body.dark-mode .date-filter label {
+            color: var(--text-primary);
+        }
+
+        body.dark-mode .date-filter input {
+            background-color: var(--bg-tertiary) !important;
+            color: var(--text-primary) !important;
+            border: 1px solid var(--border-color);
+        }
+
+        body.dark-mode .filter-label {
+            color: var(--text-primary);
+        }
+
+        /* Buttons */
+        body.dark-mode button,
+        body.dark-mode .btn {
+            background-color: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        body.dark-mode button:hover,
+        body.dark-mode .btn:hover {
+            background-color: var(--hover-bg);
+        }
+
+        /* Primary buttons */
+        body.dark-mode .btn-primary,
+        body.dark-mode button.primary {
+            background-color: var(--accent-blue);
+            color: white;
+            border: none;
+        }
+
+        body.dark-mode .btn-primary:hover,
+        body.dark-mode button.primary:hover {
+            background-color: rgba(96, 165, 250, 0.8);
+        }
+
+        /* Message thread specific */
+        body.dark-mode .message-thread,
+        body.dark-mode .message-container {
+            background-color: var(--bg-tertiary);
+        }
+
+        body.dark-mode .message-item.sent {
+            background-color: rgba(96, 165, 250, 0.15);
+            border-color: var(--accent-blue);
+        }
+
+        body.dark-mode .message-item.received {
+            background-color: var(--bg-tertiary);
+        }
+
+        body.dark-mode .message-timestamp {
+            color: var(--text-disabled);
+        }
+
+        /* Feedback modal specific */
+        body.dark-mode #feedbackModal .modal-content,
+        body.dark-mode #reportModal .modal-content {
+            background-color: var(--card-bg);
+        }
+
+        body.dark-mode #feedbackNotes {
+            background-color: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        /* Close button */
+        body.dark-mode .btn-close,
+        body.dark-mode .close-btn {
+            background-color: transparent;
+            color: var(--text-secondary);
+        }
+
+        body.dark-mode .btn-close:hover,
+        body.dark-mode .close-btn:hover {
+            color: var(--text-primary);
+        }
+
+        /* ==================== NOTIFICATION STYLES ==================== */
+        .notification-bell {
+            position: relative;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 20px;
+            color: #2c3e50;
+            padding: 8px 12px;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+            margin-right: 15px;
+        }
+
+        .notification-bell:hover {
+            background-color: rgba(52, 152, 219, 0.1);
+            color: #3498db;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: 4px;
+            right: 6px;
+            background-color: #3498db;
+            color: #ffffff;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 11px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid white;
+        }
+
+        body.dark-mode .notification-bell {
+            color: var(--accent-blue);
+        }
+
+        body.dark-mode .notification-bell:hover {
+            background-color: var(--hover-bg);
+        }
+
+        body.dark-mode .notification-badge {
+            border-color: var(--bg-secondary);
+        }
+
+        .notifications-modal-content {
+            max-width: 700px;
+            max-height: 80vh;
+        }
+
+        .notifications-list {
+            max-height: 500px;
+            overflow-y: auto;
+            padding: 10px 0;
+        }
+
+        .notification-item {
+            padding: 15px;
+            border-bottom: 1px solid #ecf0f1;
+            transition: background-color 0.3s ease;
+            cursor: pointer;
+        }
+
+        .notification-item:hover {
+            background-color: #f8f9fa;
+        }
+
+        .notification-item:last-child {
+            border-bottom: none;
+        }
+
+        .notification-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .notification-type {
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 14px;
+        }
+
+        .notification-time {
+            font-size: 12px;
+            color: #7f8c8d;
+        }
+
+        .notification-details {
+            color: #34495e;
+            font-size: 13px;
+            line-height: 1.5;
+            margin-bottom: 5px;
+        }
+
+        .notification-user {
+            font-size: 12px;
+            color: #95a5a6;
+            font-style: italic;
+        }
+
+        .notification-icon {
+            display: inline-block;
+            width: 24px;
+            text-align: center;
+            margin-right: 8px;
+        }
+
+        .icon-message-sent { color: #9b59b6; }
+        .icon-report-assigned { color: #2980b9; }
+        .icon-report-reassigned { color: #d35400; }
+        .icon-report-approved { color: #27ae60; }
+        .icon-report-rejected { color: #e74c3c; }
+
+        body.dark-mode .notification-item {
+            border-bottom-color: var(--border-color);
+        }
+
+        body.dark-mode .notification-item:hover {
+            background-color: var(--hover-bg);
+        }
+
+        body.dark-mode .notification-type {
+            color: var(--text-primary);
+        }
+
+        body.dark-mode .notification-time,
+        body.dark-mode .notification-user {
+            color: var(--text-secondary);
+        }
+
+        body.dark-mode .notification-details {
+            color: var(--text-primary);
+        }
+
+        .no-notifications {
+            text-align: center;
+            padding: 40px 20px;
+            color: #95a5a6;
+            font-style: italic;
+        }
+
+        body.dark-mode .no-notifications {
+            color: var(--text-secondary);
+        }
+    </style>
+</head>
+<body{% if request.user.is_authenticated and request.user.dark_mode %} class="dark-mode"{% endif %}>
+    <!-- Preloader -->
+    <div class="preloader" id="preloader">
+        <div class="preloader-content">
+            <div class="whistle-loader">
+                <div class="whistle-icon"></div>
+            </div>
+            <div class="sound-wave">
+                <span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <div class="preloader-text">Whistleblower</div>
+            <div class="preloader-subtext">Loading auditor's dashboard</div>
+        </div>
+    </div>
+    
+    <!-- Main Header -->
+    <header class="header-container">
+        <div class="logo-container">
+            <img class="logo-placeholder" src="{% static 'imgs/logos.png' %}" alt="WB Logo">
+            <h1 class="site-name">Whistleblower</h1>
+        </div>
+        <div class="nav-links">
+            <a href="{% url 'home' %}" id="navHome">Home</a>
+            <a href="{% url 'audit_agent' %}" id="navAssigned" class="active">Audit agent</a>
+            <div class="user-info">
+                <button id="darkModeToggle" class="dark-mode-toggle" title="Toggle Dark Mode">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <button id="notificationBell" class="notification-bell" title="Notifications">
+                    <i class="fas fa-bell"></i>
+                    <span id="notificationBadge" class="notification-badge" style="display: none;">0</span>
+                </button>
+                <div class="user-avatar">{{ current_user.first_name.0 }}{{ current_user.last_name.0 }}</div>
+                <span class="user-name">{{ current_user.first_name }} {{ current_user.last_name }}</span>
+                <form action="{% url 'logout' %}" method="post" class="logout-form">
+                    {% csrf_token %}
+                    <button type="submit" class="logout-btn">Logout</button>
+                </form>
+            </div>
+        </div>
+    </header>
+
+    <!-- Dashboard Container -->
+    <div class="dashboard-container">
+        <div class="dashboard-header">
+            <h1>Auditor's Dashboard</h1>
+            <div class="filter-controls">
+                <div class="date-filter">
+                    <label for="fromDate">From:</label>
+                    <input type="date" id="fromDate" value="{{ from_date|default:'' }}">
+                    <label for="toDate" style="margin-left: 10px;">To:</label>
+                    <input type="date" id="toDate" value="{{ to_date|default:'' }}">
+                </div>
+                <button class="filter-btn" id="filterButton">Filter Reports</button>
+            </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Total Reports Received</h3>
+                <div class="stat-value">{{ total_received }}</div>
+                <div class="stat-change {% if received_change > 0 %}positive{% else %}negative{% endif %}">
+                    {% if received_change > 0 %}↑{% else %}↓{% endif %} 
+                    {{ received_change }}% from last month
+                </div>
+            </div>
+            <div class="stat-card">
+                <h3>Pending Investigations</h3>
+                <div class="stat-value">{{ pending_investigations }}</div>
+                <div class="stat-change {% if pending_change > 0 %}negative{% else %}positive{% endif %}">
+                    {% if pending_change > 0 %}↑{% else %}↓{% endif %} 
+                    {{ pending_change }}% from last month
+                </div>
+            </div>
+            <div class="stat-card">
+                <h3>Closed Reports</h3>
+                <div class="stat-value">{{ closed_reports }}</div>
+                <div class="stat-change {% if closed_change > 0 %}positive{% else %}negative{% endif %}">
+                    {% if closed_change > 0 %}↑{% else %}↓{% endif %} 
+                    {{ closed_change }}% from last month
+                </div>
+            </div>
+            <div class="stat-card">
+                <h3>Assigned Reports</h3>
+                <div class="stat-value">{{ total_received }}</div>
+                <div class="stat-change">Current workload</div>
+            </div>
+        </div>
+
+        <!-- Reports Table -->
+        <div class="reports-table-container">
+            <h2>Assigned Reports ({{ assigned_reports|length }})</h2>
+            
+            <!-- Search and filter controls -->
+            <div class="table-controls">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="reportSearch" placeholder="Search reports...">
+                </div>
+            </div>
+            
+            <div class="table-wrapper">
+                <table class="reports-table">
+                    <thead>
+                        <tr>
+                            <th>Report ID</th>
+                            <th>Priority</th>
+                            <th>Allegation</th>
+                            <th>Deadline</th>
+                            <th>Department</th>
+                            <th>Category</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for report in assigned_reports %}
+                        <tr>
+                            <td>{{ report.reference_number }}</td>
+                            <td><span class="priority-badge priority-{{ report.priority }}">{{ report.priority|capfirst }}</span></td>
+                            <td>{{ report.report_title|truncatechars:30 }}</td>
+                            <td>
+                                {% if report.investigation_deadline %}
+                                    <span class="countdown-timer" data-deadline="{{ report.investigation_deadline|date:'Y-m-d' }}">--</span>
+                                {% else %}
+                                    <span class="no-deadline">No deadline</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ report.responsible_dept|default:"N/A" }}</td>
+                            <td>{{ report.crime_category }}</td>
+                            <td>
+                                <span class="status-badge status-{{ report.status }}">
+                                    {{ report.get_status_display_custom }}
+                                </span>
+                            </td>
+                            <td>
+                                <button class="action-btn feedback" data-report-id="{{ report.reference_number }}">Feedback</button>
+                                <button class="action-btn view" data-report-id="{{ report.reference_number }}">View</button>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="8" class="no-reports">No reports assigned to you</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Pagination (if needed in the future) -->
+            {% if assigned_reports|length > 10 %}
+            <div class="pagination">
+                <button class="active">1</button>
+                <button>2</button>
+                <button>3</button>
+            </div>
+            {% endif %}
+            
+            <div class="table-info">
+                Showing {{ assigned_reports|length }} reports
+            </div>
+        </div>
+    </div>
+
+    <!-- Report Details Modal -->
+    <div id="reportModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2>Report Details</h2>
+            <div id="reportDetails" class="report-details">
+                <!-- Report details will be loaded here -->
+            </div>
+
+            <!-- Feedback History Section -->
+            <div class="feedback-section">
+                <h3><i class="fas fa-clipboard-list"></i> Feedback History</h3>
+                <div id="feedbackHistoryList" style="max-height: 300px; overflow-y: auto;">
+                    <!-- Feedback history will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Action Comments Section -->
+            <div class="feedback-section">
+                <h3><i class="fas fa-comments"></i> Action Comments</h3>
+                <div id="actionCommentsList" style="max-height: 300px; overflow-y: auto;">
+                    <!-- Action comments will be loaded here -->
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn-feedback" id="btnFeedback">Feedback</button>
+                <button class="btn-message" id="btnMessage">Messages</button>
+                <button class="btn-close" id="btnCloseModal">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feedback Modal -->
+    <div id="feedbackModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2>Provide Feedback</h2>
+
+            <!-- Previous Feedback History Section -->
+            <div class="feedback-section" style="margin-bottom: 20px; max-height: 250px; overflow-y: auto;">
+                <h3><i class="fas fa-history"></i> Previous Feedback Submissions</h3>
+                <div id="modalFeedbackHistoryList">
+                    <!-- Previous feedback will be loaded here -->
+                    <div class="no-feedback"><i class="fas fa-inbox"></i><p>No previous feedback yet</p></div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="feedbackNotes">New Feedback Notes:</label>
+                <textarea id="feedbackNotes" rows="6" placeholder="Enter your feedback and investigation notes here..."></textarea>
+            </div>
+            <div class="action-buttons">
+                <button class="btn-submit" id="btnSubmitFeedback">Submit</button>
+                <button class="btn-draft" id="btnSaveDraft">Save Draft</button>
+                <button class="btn-close" id="btnCancelFeedback">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Messages Modal -->
+    <div id="messagesModal" class="modal">
+        <div class="modal-content messages-modal-content">
+            <span class="close-modal">&times;</span>
+            <h2>Messages</h2>
+            <div id="messagesContainer" class="messages-container">
+                <!-- Messages will be loaded here -->
+            </div>
+            <div class="form-group">
+                <label for="newMessage">Send a Message:</label>
+                <textarea id="newMessage" rows="3" placeholder="Type your message here..."></textarea>
+            </div>
+            <div class="action-buttons">
+                <button class="btn-submit" id="btnSendMessage">Send</button>
+                <button class="btn-close" id="btnCloseMessages">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notifications Modal -->
+    <div id="notificationsModal" class="modal">
+        <div class="modal-content notifications-modal-content">
+            <span class="close-modal">&times;</span>
+            <h2><i class="fas fa-bell"></i> Notifications</h2>
+            <div id="notificationsList" class="notifications-list">
+                <div class="no-notifications">
+                    <i class="fas fa-inbox" style="font-size: 48px; margin-bottom: 10px; opacity: 0.5;"></i>
+                    <p>No notifications yet</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success/Error Messages -->
+    <div id="successAlert" class="alert alert-success"></div>
+    <div id="errorAlert" class="alert alert-error"></div>
+
+<script>
+    // ===========================================
+    // SECURITY UTILITIES - CSRF & XSS Protection
+    // ===========================================
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+    const _originalFetch = window.fetch;
+    window.fetch = function(url, options = {}) {
+        if (options.method && options.method.toUpperCase() !== 'GET') {
+            const csrftoken = getCookie('csrftoken');
+            if (csrftoken) {
+                if (!options.headers) options.headers = {};
+                options.headers['X-CSRFToken'] = csrftoken;
+            }
+        }
+        return _originalFetch.call(this, url, options);
+    };
+    function escapeHtml(text) {
+        if (text === null || text === undefined) return '';
+        const div = document.createElement('div');
+        div.appendChild(document.createTextNode(String(text)));
+        return div.innerHTML;
+    }
+
+    // ===========================================
+    // COUNTDOWN TIMER
+    // ===========================================
+    function buildCountdown(deadlineStr) {
+        if (!deadlineStr) return '<span class="no-deadline">No deadline</span>';
+        var deadline = new Date(deadlineStr);
+        var now = new Date();
+        var diff = deadline - now;
+        if (diff <= 0) {
+            return '<span class="countdown-timer countdown-overdue">OVERDUE</span>';
+        }
+        var days    = Math.floor(diff / 86400000);
+        var hours   = Math.floor((diff % 86400000) / 3600000);
+        var mins    = Math.floor((diff % 3600000) / 60000);
+        var cls     = days >= 7 ? 'countdown-ok' : days >= 2 ? 'countdown-warning' : 'countdown-urgent';
+        var label   = days > 0
+            ? days + 'd ' + hours + 'h'
+            : hours > 0
+                ? hours + 'h ' + mins + 'm'
+                : mins + 'm';
+        return '<span class="countdown-timer ' + cls + '">' + label + '</span>';
+    }
+
+    function refreshCountdowns() {
+        document.querySelectorAll('.countdown-timer[data-deadline]').forEach(function(el) {
+            var deadline = new Date(el.getAttribute('data-deadline'));
+            var now = new Date();
+            var diff = deadline - now;
+            if (diff <= 0) {
+                el.textContent = 'OVERDUE';
+                el.className = 'countdown-timer countdown-overdue';
+                return;
+            }
+            var days  = Math.floor(diff / 86400000);
+            var hours = Math.floor((diff % 86400000) / 3600000);
+            var mins  = Math.floor((diff % 3600000) / 60000);
+            el.className = 'countdown-timer ' + (days >= 7 ? 'countdown-ok' : days >= 2 ? 'countdown-warning' : 'countdown-urgent');
+            el.textContent = days > 0
+                ? days + 'd ' + hours + 'h'
+                : hours > 0
+                    ? hours + 'h ' + mins + 'm'
+                    : mins + 'm';
+        });
+    }
+
+    // Run on load, then every 60 seconds
+    document.addEventListener('DOMContentLoaded', refreshCountdowns);
+    setInterval(refreshCountdowns, 60000);
+
+    // Preloader removal — hide as soon as the page is interactive
+    (function() {
+        function hidePreloader() {
+            const preloader = document.getElementById('preloader');
+            if (!preloader) return;
+            preloader.style.opacity = '0';
+            setTimeout(function() { preloader.style.display = 'none'; }, 200);
+        }
+        if (document.readyState === 'interactive' || document.readyState === 'complete') {
+            hidePreloader();
+        } else {
+            document.addEventListener('DOMContentLoaded', hidePreloader);
+        }
+        window.addEventListener('load', hidePreloader);
+        setTimeout(hidePreloader, 500); // absolute fallback
+    })();
+
+    // Dark Mode Toggle functionality
+    (function() {
+        const darkModeToggle = document.getElementById('darkModeToggle');
+        const body = document.body;
+        const icon = darkModeToggle.querySelector('i');
+
+        // Initial state comes from server (body class set by Django template)
+        if (body.classList.contains('dark-mode')) {
+            icon.classList.remove('fa-moon');
+            icon.classList.add('fa-sun');
+        }
+
+        // Toggle dark mode on button click
+        darkModeToggle.addEventListener('click', function() {
+            body.classList.toggle('dark-mode');
+            const enabled = body.classList.contains('dark-mode');
+
+            // Update icon
+            if (enabled) {
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+            } else {
+                icon.classList.remove('fa-sun');
+                icon.classList.add('fa-moon');
+            }
+
+            // Save preference to user's account
+            fetch('/set-dark-mode/', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({dark_mode: enabled})
+            });
+        });
+    })();
+
+    // ===========================================
+    // NOTIFICATION SYSTEM
+    // ===========================================
+    (function() {
+        const notificationBell = document.getElementById('notificationBell');
+        const notificationBadge = document.getElementById('notificationBadge');
+        const notificationsModal = document.getElementById('notificationsModal');
+        const notificationsList = document.getElementById('notificationsList');
+
+        function fetchNotifications() {
+            fetch('/get-notifications/')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.notifications && data.notifications.length > 0) {
+                        displayNotifications(data.notifications);
+                        updateNotificationBadge(data.notifications.length);
+                    } else {
+                        notificationsList.innerHTML = '<div class="no-notifications"><i class="fas fa-inbox" style="font-size: 48px; margin-bottom: 10px; opacity: 0.5;"></i><p>No notifications yet</p></div>';
+                        updateNotificationBadge(0);
+                    }
+                })
+                .catch(error => console.error('Error fetching notifications:', error));
+        }
+
+        function displayNotifications(notifications) {
+            notificationsList.innerHTML = '';
+            notifications.forEach(function(notification) {
+                const item = document.createElement('div');
+                item.className = 'notification-item';
+                const icon = getNotificationIcon(notification.action_type);
+
+                item.innerHTML =
+                    '<div class="notification-header">' +
+                        '<div class="notification-type">' +
+                            '<i class="' + icon.iconClass + ' notification-icon ' + icon.colorClass + '"></i> ' +
+                            escapeHtml(notification.action_display) +
+                        '</div>' +
+                        '<div class="notification-time">' + formatTimestamp(notification.timestamp) + '</div>' +
+                    '</div>' +
+                    '<div class="notification-details">' + escapeHtml(notification.details) + '</div>' +
+                    '<div class="notification-user">By: ' + escapeHtml(notification.user) + '</div>';
+
+                item.addEventListener('click', function() {
+                    notificationsModal.style.display = 'none';
+                    if (notification.report_id) {
+                        showReportDetails(notification.report_id);
+                    }
+                });
+
+                notificationsList.appendChild(item);
+            });
+        }
+
+        function updateNotificationBadge(count) {
+            if (count > 0) {
+                notificationBadge.textContent = count > 99 ? '99+' : count;
+                notificationBadge.style.display = 'flex';
+            } else {
+                notificationBadge.style.display = 'none';
+            }
+        }
+
+        function getNotificationIcon(actionType) {
+            var map = {
+                'message_sent': { iconClass: 'fas fa-envelope', colorClass: 'icon-message-sent' },
+                'report_assigned': { iconClass: 'fas fa-user-check', colorClass: 'icon-report-assigned' },
+                'report_reassigned': { iconClass: 'fas fa-exchange-alt', colorClass: 'icon-report-reassigned' },
+                'report_approved': { iconClass: 'fas fa-check-circle', colorClass: 'icon-report-approved' },
+                'report_rejected': { iconClass: 'fas fa-redo', colorClass: 'icon-report-rejected' }
+            };
+            return map[actionType] || { iconClass: 'fas fa-info-circle', colorClass: '' };
+        }
+
+        function formatTimestamp(timestamp) {
+            var date = new Date(timestamp);
+            var now = new Date();
+            var diffMs = now - date;
+            var diffMins = Math.floor(diffMs / 60000);
+            var diffHours = Math.floor(diffMs / 3600000);
+            var diffDays = Math.floor(diffMs / 86400000);
+
+            var realTime = date.toLocaleDateString('en-GB', {
+                day: '2-digit', month: 'short', year: 'numeric',
+                hour: '2-digit', minute: '2-digit'
+            });
+
+            var relativeTime = '';
+            if (diffMins < 1) relativeTime = 'Just now';
+            else if (diffMins < 60) relativeTime = diffMins + ' min ago';
+            else if (diffHours < 24) relativeTime = diffHours + ' hour' + (diffHours > 1 ? 's' : '') + ' ago';
+            else if (diffDays < 7) relativeTime = diffDays + ' day' + (diffDays > 1 ? 's' : '') + ' ago';
+
+            if (relativeTime) return realTime + ' (' + relativeTime + ')';
+            return realTime;
+        }
+
+        notificationBell.addEventListener('click', function() {
+            notificationsModal.style.display = 'block';
+            fetchNotifications();
+        });
+
+        var closeBtn = notificationsModal.querySelector('.close-modal');
+        closeBtn.addEventListener('click', function() {
+            notificationsModal.style.display = 'none';
+        });
+
+        window.addEventListener('click', function(event) {
+            if (event.target === notificationsModal) {
+                notificationsModal.style.display = 'none';
+            }
+        });
+
+        // Initial fetch and poll every 30 seconds
+        fetchNotifications();
+        setInterval(fetchNotifications, 30000);
+    })();
+
+    // Helper function to get CSRF token
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    // Initialize date filters with values from URL or default values
+    document.addEventListener('DOMContentLoaded', function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const fromDateParam = urlParams.get('from');
+        const toDateParam = urlParams.get('to');
+        
+        if (fromDateParam) {
+            document.getElementById('fromDate').value = fromDateParam;
+        } else {
+            // Set default to 30 days ago
+            const thirtyDaysAgo = new Date();
+            thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+            document.getElementById('fromDate').valueAsDate = thirtyDaysAgo;
+        }
+        
+        if (toDateParam) {
+            document.getElementById('toDate').value = toDateParam;
+        } else {
+            // Set default to today
+            document.getElementById('toDate').valueAsDate = new Date();
+        }
+        
+        // Initialize modal functionality
+        initModal();
+        
+        // Initialize navigation
+        initNavigation();
+        
+        // Initialize search functionality
+        initSearch();
+    });
+
+    // Date filter handler
+    document.getElementById('filterButton').addEventListener('click', function() {
+        const fromDate = document.getElementById('fromDate').value;
+        const toDate = document.getElementById('toDate').value;
+        
+        if (!fromDate || !toDate) {
+            showError('Please select both date ranges');
+            return;
+        }
+        
+        if (new Date(fromDate) > new Date(toDate)) {
+            showError('From date cannot be after To date');
+            return;
+        }
+        
+        // Refresh the page with new filters
+        let url = window.location.pathname + '?from=' + fromDate + '&to=' + toDate;
+        window.location.href = url;
+    });
+
+    // Report action handlers
+    document.querySelectorAll('.view').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const reportId = this.getAttribute('data-report-id');
+            showReportDetails(reportId);
+        });
+    });
+
+    document.querySelectorAll('.feedback').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const reportId = this.getAttribute('data-report-id');
+            showFeedbackModal(reportId);
+        });
+    });
+
+    // Modal functionality
+    function initModal() {
+        const modals = document.querySelectorAll('.modal');
+        const closeButtons = document.querySelectorAll('.close-modal');
+        
+        closeButtons.forEach(btn => {
+            btn.onclick = function() {
+                modals.forEach(modal => {
+                    modal.style.display = 'none';
+                });
+            }
+        });
+        
+        window.onclick = function(event) {
+            modals.forEach(modal => {
+                if (event.target == modal) {
+                    modal.style.display = 'none';
+                }
+            });
+        }
+        
+        // Close modal button
+        document.getElementById('btnCloseModal').addEventListener('click', function() {
+            document.getElementById('reportModal').style.display = 'none';
+        });
+        
+        // Feedback button in modal
+        document.getElementById('btnFeedback').addEventListener('click', function() {
+            const reportId = this.getAttribute('data-report-id');
+            document.getElementById('reportModal').style.display = 'none';
+            showFeedbackModal(reportId);
+        });
+        
+        // Submit feedback button
+        document.getElementById('btnSubmitFeedback').addEventListener('click', function() {
+            const reportId = this.getAttribute('data-report-id');
+            const notes = document.getElementById('feedbackNotes').value;
+            submitFeedback(reportId, notes, false);
+        });
+        
+        // Save draft button
+        document.getElementById('btnSaveDraft').addEventListener('click', function() {
+            const reportId = this.getAttribute('data-report-id');
+            const notes = document.getElementById('feedbackNotes').value;
+            submitFeedback(reportId, notes, true);
+        });
+        
+        // Cancel feedback button
+        document.getElementById('btnCancelFeedback').addEventListener('click', function() {
+            document.getElementById('feedbackModal').style.display = 'none';
+        });
+
+        // Messages button in modal
+        document.getElementById('btnMessage').addEventListener('click', function() {
+            const reportId = this.getAttribute('data-report-id');
+            document.getElementById('reportModal').style.display = 'none';
+            showMessagesModal(reportId);
+        });
+
+        // Send message button
+        document.getElementById('btnSendMessage').addEventListener('click', function() {
+            const reportId = this.getAttribute('data-report-id');
+            const messageText = document.getElementById('newMessage').value.trim();
+            if (messageText) {
+                sendMessage(reportId, messageText);
+            } else {
+                showAlert('Please enter a message', 'error');
+            }
+        });
+
+        // Close messages button
+        document.getElementById('btnCloseMessages').addEventListener('click', function() {
+            document.getElementById('messagesModal').style.display = 'none';
+        });
+    }
+    
+    // Navigation functionality
+    function initNavigation() {
+        // Home button - redirect to home page
+        document.getElementById('navHome').addEventListener('click', function(e) {
+            e.preventDefault();
+            window.location.href = "{% url 'home' %}";
+        });
+        
+        // Auditor button - redirect to auditor page
+        document.getElementById('navAssigned').addEventListener('click', function(e) {
+            e.preventDefault();
+            window.location.href = "{% url 'audit_agent' %}";
+        });
+    }
+    
+    // Search functionality
+    function initSearch() {
+        const searchInput = document.getElementById('reportSearch');
+        searchInput.addEventListener('keyup', filterReports);
+    }
+    
+    function filterReports() {
+        const input = document.getElementById('reportSearch');
+        const filter = input.value.toUpperCase();
+        const table = document.querySelector('.reports-table');
+        const tr = table.getElementsByTagName('tr');
+        
+        // Loop through all table rows, hide those that don't match
+        for (let i = 1; i < tr.length; i++) {
+            let td = tr[i].getElementsByTagName('td');
+            let found = false;
+            
+            for (let j = 0; j < td.length; j++) {
+                if (td[j]) {
+                    if (td[j].textContent.toUpperCase().indexOf(filter) > -1) {
+                        found = true;
+                        break;
+                    }
+                }
+            }
+            
+            if (found) {
+                tr[i].style.display = '';
+            } else {
+                tr[i].style.display = 'none';
+            }
+        }
+    }
+    
+    function showReportDetails(reportId) {
+        // Get detailed report information via AJAX
+        const csrftoken = getCookie('csrftoken');
+        
+        fetch("{% url 'get_report_details' %}", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": csrftoken
+            },
+            body: JSON.stringify({
+                report_id: reportId,
+                report_type: "audit"
+            })
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Network response was not ok');
+            }
+            return response.json();
+        })
+        .then(reportData => {
+            // Create evidence download link if evidence exists
+            let evidenceHtml = 'No evidence';
+            if (reportData.evidence && reportData.evidence !== 'No evidence') {
+                // Clean the evidence path for Windows
+                let cleanEvidencePath = reportData.evidence;
+                cleanEvidencePath = cleanEvidencePath.replace(/\\/g, '/');
+                cleanEvidencePath = cleanEvidencePath.replace(/^media\//, '');
+                
+                const fileName = cleanEvidencePath.split('/').pop();
+                const downloadUrl = `/media/${cleanEvidencePath}`;
+                
+                evidenceHtml = `
+                    <div class="evidence-container">
+                        <div class="evidence-info">
+                            <div class="file-icon">
+                                <i class="fas fa-file"></i>
+                            </div>
+                            <div class="file-details">
+                                <div class="file-name">${fileName}</div>
+                                <div class="file-size">Evidence file</div>
+                            </div>
+                            <a href="${downloadUrl}" class="evidence-download" download target="_blank">
+                                <i class="fas fa-download"></i> Download Evidence
+                            </a>
+                        </div>
+                    </div>
+                `;
+                
+                console.log('Evidence Debug:');
+                console.log('- Original path:', reportData.evidence);
+                console.log('- Cleaned path:', cleanEvidencePath);
+                console.log('- Download URL:', downloadUrl);
+            }
+
+            // Populate the modal with detailed report information
+            document.getElementById('reportDetails').innerHTML = `
+                <div class="detail-row">
+                    <div class="detail-label">Report ID:</div>
+                    <div class="detail-value">${escapeHtml(reportData.id)}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Report Title:</div>
+                    <div class="detail-value">${escapeHtml(reportData.report_title || 'N/A')}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">What Happened:</div>
+                    <div class="detail-value">${escapeHtml(reportData.what_happened || 'N/A')}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Where Committed:</div>
+                    <div class="detail-value">${escapeHtml(reportData.where_committed || 'N/A')}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Who Involved:</div>
+                    <div class="detail-value">${escapeHtml(reportData.who_involved || 'N/A')}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">When Committed:</div>
+                    <div class="detail-value">${escapeHtml(reportData.when_committed || 'N/A')}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Amount Involved:</div>
+                    <div class="detail-value">${escapeHtml(reportData.amount_involved || 'N/A')}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Property Damaged:</div>
+                    <div class="detail-value">${escapeHtml(reportData.property_damaged || 'N/A')}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Responsible Department:</div>
+                    <div class="detail-value">${escapeHtml(reportData.responsible_dept || 'N/A')}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Crime Category:</div>
+                    <div class="detail-value">${escapeHtml(reportData.crime_category || 'N/A')}</div>
+                </div>
+                ${reportData.crime_category === 'Other' || reportData.crime_category === 'other' ? `
+                <div class="detail-row">
+                    <div class="detail-label">Specify (if other):</div>
+                    <div class="detail-value">${escapeHtml(reportData.specify_other || 'N/A')}</div>
+                </div>
+                ` : ''}
+                <div class="detail-row">
+                    <div class="detail-label">Evidence:</div>
+                    <div class="detail-value">${evidenceHtml}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Reporter Name:</div>
+                    <div class="detail-value">${escapeHtml(reportData.reporter_name || 'Anonymous')}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Reporter Email:</div>
+                    <div class="detail-value">${escapeHtml(reportData.reporter_email || 'N/A')}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Reporter Phone:</div>
+                    <div class="detail-value">${escapeHtml(reportData.reporter_phone || 'N/A')}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Date Submitted:</div>
+                    <div class="detail-value">${escapeHtml(reportData.date_submitted || 'N/A')}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Status:</div>
+                    <div class="detail-value">${escapeHtml(reportData.status || 'N/A')}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Assigned Auditor:</div>
+                    <div class="detail-value">${escapeHtml(reportData.assigned_auditor || 'N/A')}</div>
+                </div>
+                ${reportData.feedback_notes ? `
+                <div class="detail-row">
+                    <div class="detail-label">Feedback Notes:</div>
+                    <div class="detail-value">${escapeHtml(reportData.feedback_notes)}</div>
+                </div>
+                ` : ''}
+            `;
+
+            // Fetch and display feedback history
+            fetch(`/get-feedback-history/${reportId}/`)
+                .then(response => response.json())
+                .then(data => {
+                    const feedbackHistoryList = document.getElementById('feedbackHistoryList');
+                    if (data.success && data.feedback_history && data.feedback_history.length > 0) {
+                        let feedbackHtml = '';
+                        data.feedback_history.forEach((feedback, index) => {
+                            feedbackHtml += `
+                                <div class="feedback-item">
+                                    <div class="feedback-header">
+                                        <span class="feedback-number">Feedback ${index + 1}</span>
+                                        <span class="feedback-timestamp">${escapeHtml(feedback.date_submitted)}</span>
+                                    </div>
+                                    <div class="feedback-author">By: ${escapeHtml(feedback.auditor_name)}</div>
+                                    <div class="feedback-text">${escapeHtml(feedback.feedback_notes)}</div>
+                                </div>
+                            `;
+                        });
+                        feedbackHistoryList.innerHTML = feedbackHtml;
+                    } else {
+                        feedbackHistoryList.innerHTML = '<div class="no-feedback"><i class="fas fa-inbox"></i><p>No feedback submitted yet</p></div>';
+                    }
+                })
+                .catch(error => {
+                    document.getElementById('feedbackHistoryList').innerHTML = '<div class="error">Error loading feedback history</div>';
+                });
+
+            // Fetch and display action comments
+            fetch(`/get-action-comments/${reportId}/`)
+                .then(response => response.json())
+                .then(data => {
+                    const actionCommentsList = document.getElementById('actionCommentsList');
+                    if (data.success && data.action_comments && data.action_comments.length > 0) {
+                        let commentsHtml = '';
+                        data.action_comments.forEach(comment => {
+                            commentsHtml += `
+                                <div class="comment-item">
+                                    <div class="comment-header">
+                                        <span class="comment-action"><i class="fas fa-tag"></i> ${escapeHtml(comment.action)}</span>
+                                        <span class="comment-timestamp">${escapeHtml(comment.timestamp)}</span>
+                                    </div>
+                                    <div class="comment-author">By: ${escapeHtml(comment.user_name)}</div>
+                                    <div class="comment-text">${escapeHtml(comment.comment)}</div>
+                                </div>
+                            `;
+                        });
+                        actionCommentsList.innerHTML = commentsHtml;
+                    } else {
+                        actionCommentsList.innerHTML = '<div class="no-comments"><i class="fas fa-inbox"></i><p>No action comments yet</p></div>';
+                    }
+                })
+                .catch(error => {
+                    document.getElementById('actionCommentsList').innerHTML = '<div class="error">Error loading action comments</div>';
+                });
+
+            // Set report ID on action buttons
+            document.getElementById('btnFeedback').setAttribute('data-report-id', reportId);
+            document.getElementById('btnMessage').setAttribute('data-report-id', reportId);
+
+            // Show the modal
+            document.getElementById('reportModal').style.display = 'block';
+        })
+        .catch(error => {
+            console.error('Error fetching report details:', error);
+            showError('Error loading report details. Please try again.');
+        });
+    }
+    
+    function showFeedbackModal(reportId) {
+        document.getElementById('btnSubmitFeedback').setAttribute('data-report-id', reportId);
+        document.getElementById('btnSaveDraft').setAttribute('data-report-id', reportId);
+        document.getElementById('feedbackNotes').value = '';
+
+        // Load previous feedback history
+        loadModalFeedbackHistory(reportId);
+
+        // Check for existing draft
+        checkForExistingDraft(reportId);
+
+        document.getElementById('feedbackModal').style.display = 'block';
+    }
+
+    function loadModalFeedbackHistory(reportId) {
+        // Fetch and display previous feedback submissions in the modal
+        fetch(`/get-feedback-history/${reportId}/`)
+            .then(response => response.json())
+            .then(data => {
+                const modalFeedbackHistoryList = document.getElementById('modalFeedbackHistoryList');
+                if (data.success && data.feedback_history && data.feedback_history.length > 0) {
+                    let feedbackHtml = '';
+                    data.feedback_history.forEach((feedback, index) => {
+                        feedbackHtml += `
+                            <div class="feedback-item">
+                                <div class="feedback-header">
+                                    <span class="feedback-number">Feedback ${index + 1}</span>
+                                    <span class="feedback-timestamp">${escapeHtml(feedback.date_submitted)}</span>
+                                </div>
+                                <div class="feedback-author">By: ${escapeHtml(feedback.auditor_name)}</div>
+                                <div class="feedback-text">${escapeHtml(feedback.feedback_notes)}</div>
+                            </div>
+                        `;
+                    });
+                    modalFeedbackHistoryList.innerHTML = feedbackHtml;
+                } else {
+                    modalFeedbackHistoryList.innerHTML = '<div class="no-feedback"><i class="fas fa-inbox"></i><p>No previous feedback yet</p></div>';
+                }
+            })
+            .catch(error => {
+                console.error('Error loading feedback history:', error);
+                document.getElementById('modalFeedbackHistoryList').innerHTML = '<div class="no-feedback"><i class="fas fa-exclamation-circle"></i><p>Error loading feedback history</p></div>';
+            });
+    }
+    
+    function submitFeedback(reportId, notes, isDraft) {
+        if (!notes.trim() && !isDraft) {
+            showError('Please provide feedback notes before submitting.');
+            return;
+        }
+
+        // Get CSRF token
+        const csrftoken = getCookie('csrftoken');
+        
+        fetch("{% url 'submit_feedback' %}", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": csrftoken
+            },
+            body: JSON.stringify({
+                report_id: reportId,
+                notes: notes,
+                is_draft: isDraft
+            })
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Network response was not ok');
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.success) {
+                showSuccess(data.message);
+            } else {
+                showError(data.message || 'Error submitting feedback');
+            }
+            document.getElementById('feedbackModal').style.display = 'none';
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showError('Error submitting feedback. Please try again.');
+        });
+    }
+    
+    function checkForExistingDraft(reportId) {
+        fetch("{% url 'get_draft_feedback' %}?report_id=" + reportId, {
+            method: 'GET',
+            headers: {
+                'X-CSRFToken': getCookie('csrftoken'),
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Network response was not ok');
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.feedback_notes) {
+                document.getElementById('feedbackNotes').value = data.feedback_notes;
+                showSuccess('Loaded existing draft feedback');
+            }
+        })
+        .catch(error => {
+            console.error('Error checking for draft:', error);
+        });
+    }
+
+    // Messaging functions
+    function showMessagesModal(reportId) {
+        document.getElementById('btnSendMessage').setAttribute('data-report-id', reportId);
+        document.getElementById('newMessage').value = '';
+
+        // Load existing messages
+        loadMessages(reportId);
+
+        document.getElementById('messagesModal').style.display = 'block';
+    }
+
+    function loadMessages(reportId) {
+        fetch("{% url 'get_messages' '0000' %}".replace('0000', reportId), {
+            method: 'GET',
+            headers: {
+                'X-CSRFToken': getCookie('csrftoken'),
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                displayMessages(data.messages);
+            } else {
+                showError(data.error || 'Error loading messages');
+            }
+        })
+        .catch(error => {
+            console.error('Error loading messages:', error);
+            showError('Error loading messages');
+        });
+    }
+
+    function displayMessages(messages) {
+        const container = document.getElementById('messagesContainer');
+        if (messages.length === 0) {
+            container.innerHTML = '<p style="text-align: center; color: #7f8c8d;">No messages yet. Start the conversation!</p>';
+            return;
+        }
+
+        container.innerHTML = messages.map(msg => `
+            <div class="message-item ${msg.is_sent_by_me ? 'sent' : 'received'}">
+                <div class="message-header">
+                    <span class="message-sender">${escapeHtml(msg.sender_name)} (${escapeHtml(msg.sender_role)})</span>
+                    <span class="message-timestamp">${escapeHtml(msg.timestamp)}</span>
+                </div>
+                <div class="message-text">${escapeHtml(msg.message_text)}</div>
+            </div>
+        `).join('');
+
+        // Scroll to bottom
+        container.scrollTop = container.scrollHeight;
+    }
+
+    function sendMessage(reportId, messageText) {
+        const csrftoken = getCookie('csrftoken');
+
+        fetch("{% url 'send_message' %}", {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrftoken,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                report_id: reportId,
+                message: messageText
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                document.getElementById('newMessage').value = '';
+                showSuccess('Message sent successfully');
+                // Reload messages
+                loadMessages(reportId);
+            } else {
+                showError(data.error || 'Error sending message');
+            }
+        })
+        .catch(error => {
+            console.error('Error sending message:', error);
+            showError('Error sending message');
+        });
+    }
+
+    // Helper function to show success messages
+    function showSuccess(message) {
+        const alert = document.getElementById('successAlert');
+        alert.textContent = message;
+        alert.style.display = 'block';
+        
+        // Hide after 5 seconds
+        setTimeout(() => {
+            alert.style.display = 'none';
+        }, 5000);
+    }
+    
+    // Helper function to show error messages
+    function showError(message) {
+        const alert = document.getElementById('errorAlert');
+        alert.textContent = message;
+        alert.style.display = 'block';
+
+        // Hide after 5 seconds
+        setTimeout(() => {
+            alert.style.display = 'none';
+        }, 5000);
+    }
+
+    // ===========================================
+    // AUTO-REFRESH: Silent data refresh every 15 seconds
+    // ===========================================
+    (function() {
+        const AUTO_REFRESH_INTERVAL = 15000; // 15 seconds
+
+        function silentRefreshAssigned() {
+            fetch("{% url 'assigned_data_api' %}", {
+                method: 'GET',
+                headers: {
+                    'X-CSRFToken': getCookie('csrftoken'),
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (!data.success) return;
+
+                // Update stat cards
+                const statCards = document.querySelectorAll('.stat-value');
+                if (statCards[0]) statCards[0].textContent = data.stats.total_received;
+                if (statCards[1]) statCards[1].textContent = data.stats.investigating_reports;
+                if (statCards[2]) statCards[2].textContent = data.stats.resolved_reports;
+                if (statCards[3]) statCards[3].textContent = data.stats.total_received;
+
+                // Update change indicators
+                const statChanges = document.querySelectorAll('.stat-change');
+                if (statChanges[0]) {
+                    const change = data.stats.received_change;
+                    statChanges[0].className = 'stat-change ' + (change > 0 ? 'positive' : 'negative');
+                    statChanges[0].textContent = (change > 0 ? '↑' : '↓') + ' ' + Math.abs(change) + '% from last month';
+                }
+
+                // Update reports table
+                const tbody = document.querySelector('.reports-table tbody');
+                if (tbody && data.reports) {
+                    // Store current search filter to re-apply after update
+                    const searchInput = document.getElementById('reportSearch');
+                    const currentSearch = searchInput ? searchInput.value : '';
+
+                    // Build new table rows
+                    let newRows = '';
+                    if (data.reports.length === 0) {
+                        newRows = '<tr><td colspan="8" class="no-reports">No reports assigned to you</td></tr>';
+                    } else {
+                        data.reports.forEach(function(report) {
+                            newRows += '<tr>' +
+                                '<td>' + escapeHtml(report.id) + '</td>' +
+                                '<td><span class="priority-badge priority-' + escapeHtml(report.priority_class) + '">' + escapeHtml(report.priority) + '</span></td>' +
+                                '<td>' + escapeHtml(report.report_title) + '</td>' +
+                                '<td>' + buildCountdown(report.deadline) + '</td>' +
+                                '<td>' + escapeHtml(report.responsible_dept) + '</td>' +
+                                '<td>' + escapeHtml(report.crime_category) + '</td>' +
+                                '<td><span class="status-badge status-' + escapeHtml(report.status_class) + '">' + escapeHtml(report.status) + '</span></td>' +
+                                '<td>' +
+                                    '<button class="action-btn feedback" data-report-id="' + escapeHtml(report.id) + '">Feedback</button>' +
+                                    '<button class="action-btn view" data-report-id="' + escapeHtml(report.id) + '">View</button>' +
+                                '</td>' +
+                            '</tr>';
+                        });
+                    }
+                    tbody.innerHTML = newRows;
+
+                    // Re-bind action button event listeners
+                    document.querySelectorAll('.action-btn.view').forEach(function(btn) {
+                        btn.addEventListener('click', function() {
+                            showReportDetails(this.getAttribute('data-report-id'));
+                        });
+                    });
+                    document.querySelectorAll('.action-btn.feedback').forEach(function(btn) {
+                        btn.addEventListener('click', function() {
+                            showFeedbackModal(this.getAttribute('data-report-id'));
+                        });
+                    });
+
+                    // Update report count in heading
+                    const heading = document.querySelector('.reports-table-container h2');
+                    if (heading) heading.textContent = 'Assigned Reports (' + data.reports.length + ')';
+
+                    // Update table info
+                    const tableInfo = document.querySelector('.table-info');
+                    if (tableInfo) tableInfo.textContent = 'Showing ' + data.reports.length + ' reports';
+
+                    // Re-apply search filter if active
+                    if (currentSearch) filterReports();
+                }
+            })
+            .catch(function(error) {
+                console.error('Auto-refresh error:', error);
+            });
+        }
+
+        // Start auto-refresh interval
+        setInterval(silentRefreshAssigned, AUTO_REFRESH_INTERVAL);
+        console.log('Assigned page auto-refresh initialized: every 15 seconds');
+    })();
+</script>
+
+{% include "sematics/inactivity_timer.html" %}
+</body>
+</html>
+{% endblock content %}

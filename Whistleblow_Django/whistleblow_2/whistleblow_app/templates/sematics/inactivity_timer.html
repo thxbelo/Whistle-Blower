@@ -1,0 +1,196 @@
+{% load static %}
+<!-- ═══════════════════════════════════════════════════════════════
+     Inactivity Timeout — shared include for all dashboard pages.
+     Warns at 25 min, logs out at 30 min, saves state before logout.
+═══════════════════════════════════════════════════════════════════ -->
+
+<!-- Warning Modal -->
+<div id="bcc-idle-modal" style="
+    display: none;
+    position: fixed; inset: 0; z-index: 99999;
+    background: rgba(0,0,0,0.55);
+    align-items: center; justify-content: center;">
+
+    <div style="
+        background: #ffffff;
+        border-radius: 18px;
+        padding: 44px 36px 36px;
+        max-width: 400px; width: 92%;
+        text-align: center;
+        box-shadow: 0 28px 72px rgba(0,0,0,0.32);
+        animation: bcc-slide-in 0.25s ease;">
+
+        <div style="font-size: 46px; line-height: 1; margin-bottom: 18px;">⏰</div>
+
+        <h2 style="margin: 0 0 10px; font-size: 20px; font-weight: 800; color: #1a2744;">
+            Session expiring soon
+        </h2>
+
+        <p style="margin: 0 0 6px; color: #5a6a8a; font-size: 15px; line-height: 1.5;">
+            You've been inactive. Auto-logout in
+        </p>
+
+        <div id="bcc-countdown" style="
+            font-size: 44px; font-weight: 900;
+            color: #e74c3c; margin: 14px 0 10px;
+            font-variant-numeric: tabular-nums; letter-spacing: 1px;">
+            5:00
+        </div>
+
+        <p style="margin: 0 0 26px; font-size: 13px; color: #9aabb8;">
+            Your current filters and open drafts will be saved automatically.
+        </p>
+
+        <button id="bcc-stay-btn" style="
+            display: block; width: 100%;
+            padding: 14px 0;
+            background: #2f6fd4; color: #ffffff;
+            border: none; border-radius: 10px;
+            font-size: 15px; font-weight: 700;
+            letter-spacing: 0.5px; cursor: pointer;
+            transition: background 0.2s ease;">
+            Stay Logged In
+        </button>
+    </div>
+</div>
+
+<style>
+    @keyframes bcc-slide-in {
+        from { transform: translateY(-20px); opacity: 0; }
+        to   { transform: translateY(0);     opacity: 1; }
+    }
+    #bcc-stay-btn:hover { background: #245bb5; }
+</style>
+
+<script>
+(function () {
+    'use strict';
+
+    var IDLE_MS  = 30 * 60 * 1000;  /* 30 minutes total idle time        */
+    var WARN_MS  =  5 * 60 * 1000;  /* warn 5 minutes before logout      */
+    var PING_URL = '/activity-ping/';
+    var OUT_URL  = '/logout/';
+
+    var modal       = document.getElementById('bcc-idle-modal');
+    var stayBtn     = document.getElementById('bcc-stay-btn');
+    var countdownEl = document.getElementById('bcc-countdown');
+
+    var warnTimer, logoutTimer, countdownTick;
+    var warningShown = false;
+
+    /* ── Track any user activity ──────────────────────── */
+    ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart'].forEach(function (evt) {
+        document.addEventListener(evt, onActivity, { passive: true });
+    });
+
+    function onActivity() {
+        if (warningShown) return;   /* once warning is visible, only Stay btn resets */
+        resetTimers();
+    }
+
+    /* ── Timer management ─────────────────────────────── */
+    function resetTimers() {
+        clearTimeout(warnTimer);
+        clearTimeout(logoutTimer);
+        warnTimer   = setTimeout(showWarning, IDLE_MS - WARN_MS);
+        logoutTimer = setTimeout(doLogout,    IDLE_MS);
+    }
+
+    /* ── Show warning modal ───────────────────────────── */
+    function showWarning() {
+        warningShown = true;
+        modal.style.display = 'flex';
+
+        var secsLeft = Math.floor(WARN_MS / 1000);
+        renderCountdown(secsLeft);
+
+        countdownTick = setInterval(function () {
+            secsLeft = Math.max(0, secsLeft - 1);
+            renderCountdown(secsLeft);
+            if (secsLeft === 0) clearInterval(countdownTick);
+        }, 1000);
+    }
+
+    function renderCountdown(secs) {
+        var m = Math.floor(secs / 60);
+        var s = secs % 60;
+        countdownEl.textContent = m + ':' + (s < 10 ? '0' : '') + s;
+    }
+
+    function hideModal() {
+        modal.style.display = 'none';
+        clearInterval(countdownTick);
+        warningShown = false;
+    }
+
+    /* ── "Stay Logged In" button ──────────────────────── */
+    stayBtn.addEventListener('click', function () {
+        /* Ping server to reset server-side session expiry */
+        fetch(PING_URL, {
+            method: 'POST',
+            headers: { 'X-CSRFToken': getCsrf() }
+        }).catch(function () { /* silent — server session has SESSION_SAVE_EVERY_REQUEST */ });
+
+        hideModal();
+        resetTimers();
+    });
+
+    /* ── Inactivity logout ────────────────────────────── */
+    function doLogout() {
+        clearTimeout(warnTimer);
+        clearTimeout(logoutTimer);
+        clearInterval(countdownTick);
+
+        /* 1. Save current URL (filters, search, scroll) for resume after re-login */
+        try {
+            sessionStorage.setItem('bcc_resume_url', window.location.href);
+        } catch (e) { /* storage disabled */ }
+
+        /* 2. Auto-save any open draft on the page (button tagged data-inactivity-save) */
+        var draftBtn = document.querySelector('[data-inactivity-save]');
+        if (draftBtn) {
+            try { draftBtn.click(); } catch (e) {}
+        }
+
+        /* 3. Submit logout form — 700 ms delay gives AJAX saves time to fire */
+        setTimeout(function () {
+            var form  = document.createElement('form');
+            form.method = 'POST';
+            form.action = OUT_URL;
+            var tok = document.createElement('input');
+            tok.type  = 'hidden';
+            tok.name  = 'csrfmiddlewaretoken';
+            tok.value = getCsrf();
+            form.appendChild(tok);
+            document.body.appendChild(form);
+            form.submit();
+        }, 700);
+    }
+
+    /* ── CSRF helper ──────────────────────────────────── */
+    function getCsrf() {
+        var m = document.cookie.match(/csrftoken=([^;]+)/);
+        return m ? m[1] : '';
+    }
+
+    /* ── Resume after inactivity logout ──────────────────
+       If the user was redirected here after an inactivity
+       logout, sessionStorage holds their previous URL.
+       Redirect them back to it once (same origin only).  */
+    (function () {
+        var saved = sessionStorage.getItem('bcc_resume_url');
+        if (!saved) return;
+        sessionStorage.removeItem('bcc_resume_url');
+        try {
+            var target = new URL(saved);
+            if (target.origin === window.location.origin &&
+                target.href !== window.location.href) {
+                window.location.replace(target.href);
+            }
+        } catch (e) { /* malformed URL — ignore */ }
+    }());
+
+    /* Kick off */
+    resetTimers();
+}());
+</script>

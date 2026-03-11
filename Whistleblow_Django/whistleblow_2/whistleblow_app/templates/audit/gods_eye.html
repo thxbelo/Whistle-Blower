@@ -1,0 +1,667 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>God's Eye — System Intelligence Hub</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --bg:        #0d1117;
+            --bg2:       #161b22;
+            --bg3:       #21262d;
+            --border:    #30363d;
+            --text:      #e6edf3;
+            --muted:     #8b949e;
+            --blue:      #58a6ff;
+            --green:     #3fb950;
+            --yellow:    #d29922;
+            --red:       #f85149;
+            --purple:    #bc8cff;
+            --orange:    #ffa657;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', sans-serif; font-size: 14px; }
+
+        /* ── HEADER ──────────────────────────────────────────── */
+        .ge-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 14px 24px; background: var(--bg2);
+            border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100;
+        }
+        .ge-header .brand { display: flex; align-items: center; gap: 10px; }
+        .ge-header .brand .eye { font-size: 22px; }
+        .ge-header .brand h1 { font-size: 18px; font-weight: 700; letter-spacing: 2px; color: var(--blue); }
+        .live-badge {
+            display: inline-flex; align-items: center; gap: 5px;
+            background: rgba(63,185,80,0.15); color: var(--green);
+            border: 1px solid var(--green); border-radius: 20px; padding: 2px 10px; font-size: 11px; font-weight: 700;
+        }
+        .live-badge::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--green); animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(1.3)} }
+        .ge-header .meta { display: flex; align-items: center; gap: 16px; color: var(--muted); font-size: 12px; }
+        .refresh-btn {
+            background: var(--bg3); border: 1px solid var(--border); color: var(--text);
+            padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: 13px;
+            transition: background .2s;
+        }
+        .refresh-btn:hover { background: var(--border); }
+
+        /* ── STAT CARDS ──────────────────────────────────────── */
+        .stats-bar {
+            display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px;
+            background: var(--border); border-bottom: 1px solid var(--border);
+        }
+        .stat-card {
+            background: var(--bg2); padding: 16px 20px; text-align: center;
+        }
+        .stat-card .val { font-size: 28px; font-weight: 700; line-height: 1; }
+        .stat-card .lbl { font-size: 11px; color: var(--muted); margin-top: 4px; text-transform: uppercase; letter-spacing: 1px; }
+        .stat-blue  .val { color: var(--blue); }
+        .stat-green .val { color: var(--green); }
+        .stat-red   .val { color: var(--red); }
+        .stat-yellow .val { color: var(--yellow); }
+        .stat-purple .val { color: var(--purple); }
+
+        /* ── TABS ────────────────────────────────────────────── */
+        .tab-bar {
+            display: flex; gap: 0; background: var(--bg2);
+            border-bottom: 1px solid var(--border); padding: 0 24px;
+        }
+        .tab-btn {
+            padding: 12px 18px; background: none; border: none; color: var(--muted);
+            cursor: pointer; font-size: 13px; font-weight: 500; border-bottom: 2px solid transparent;
+            transition: all .2s; white-space: nowrap;
+        }
+        .tab-btn:hover { color: var(--text); }
+        .tab-btn.active { color: var(--blue); border-bottom-color: var(--blue); }
+        .tab-btn i { margin-right: 6px; }
+
+        /* ── TAB PANELS ──────────────────────────────────────── */
+        .tab-panel { display: none; padding: 24px; }
+        .tab-panel.active { display: block; }
+
+        /* ── SECTION TITLE ───────────────────────────────────── */
+        .section-title { font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 14px; }
+
+        /* ── GRID LAYOUTS ────────────────────────────────────── */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+
+        /* ── CARDS ───────────────────────────────────────────── */
+        .card {
+            background: var(--bg2); border: 1px solid var(--border); border-radius: 8px;
+            padding: 18px; margin-bottom: 16px;
+        }
+        .card-title { font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 1px; }
+        .mini-stat { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); }
+        .mini-stat:last-child { border-bottom: none; }
+        .mini-stat .label { color: var(--muted); }
+        .mini-stat .value { font-weight: 600; }
+
+        /* ── TABLES ──────────────────────────────────────────── */
+        .ge-table-wrap { overflow-x: auto; border-radius: 8px; border: 1px solid var(--border); }
+        .ge-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        .ge-table th { background: var(--bg3); color: var(--muted); padding: 10px 14px; text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; white-space: nowrap; }
+        .ge-table td { padding: 9px 14px; border-top: 1px solid var(--border); vertical-align: middle; }
+        .ge-table tr:hover td { background: rgba(88,166,255,.04); }
+
+        /* ── BADGES ──────────────────────────────────────────── */
+        .badge {
+            display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 600;
+        }
+        .badge-blue   { background: rgba(88,166,255,.15); color: var(--blue); }
+        .badge-green  { background: rgba(63,185,80,.15);  color: var(--green); }
+        .badge-red    { background: rgba(248,81,73,.15);  color: var(--red); }
+        .badge-yellow { background: rgba(210,153,34,.15); color: var(--yellow); }
+        .badge-purple { background: rgba(188,140,255,.15);color: var(--purple); }
+        .badge-grey   { background: rgba(139,148,158,.15);color: var(--muted); }
+
+        /* ── CHART CONTAINER ─────────────────────────────────── */
+        .chart-wrap { position: relative; height: 220px; }
+
+        /* ── SECURITY ALERT ──────────────────────────────────── */
+        .alert-banner {
+            display: flex; align-items: center; gap: 10px; padding: 12px 16px;
+            border-radius: 8px; margin-bottom: 16px; font-size: 13px;
+        }
+        .alert-danger  { background: rgba(248,81,73,.12);  border: 1px solid rgba(248,81,73,.3);  color: var(--red); }
+        .alert-warning { background: rgba(210,153,34,.12); border: 1px solid rgba(210,153,34,.3); color: var(--yellow); }
+        .alert-ok      { background: rgba(63,185,80,.12);  border: 1px solid rgba(63,185,80,.3);  color: var(--green); }
+
+        /* ── STATUS PILLS ────────────────────────────────────── */
+        .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+        .dot-green { background: var(--green); }
+        .dot-blue  { background: var(--blue); }
+        .dot-red   { background: var(--red); }
+        .dot-yellow { background: var(--yellow); }
+
+        /* ── IP TAG ──────────────────────────────────────────── */
+        .ip-tag { font-family: monospace; font-size: 12px; background: var(--bg3); padding: 2px 6px; border-radius: 4px; }
+
+        /* ── RESPONSIVE ──────────────────────────────────────── */
+        @media (max-width: 900px) {
+            .stats-bar { grid-template-columns: repeat(3,1fr); }
+            .grid-2, .grid-3 { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 600px) {
+            .stats-bar { grid-template-columns: repeat(2,1fr); }
+            .ge-header .meta { display: none; }
+        }
+
+        /* ── FILTER ROW ──────────────────────────────────────── */
+        .filter-row { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+        .filter-row input, .filter-row select {
+            background: var(--bg3); border: 1px solid var(--border); color: var(--text);
+            padding: 7px 12px; border-radius: 6px; font-size: 13px; flex: 1; min-width: 140px;
+        }
+        .filter-row input:focus, .filter-row select:focus { outline: none; border-color: var(--blue); }
+
+        /* ── PROGRESS BAR ────────────────────────────────────── */
+        .prog-bar-bg { background: var(--bg3); border-radius: 4px; height: 6px; overflow: hidden; margin-top: 4px; }
+        .prog-bar    { height: 100%; border-radius: 4px; transition: width .4s; }
+    </style>
+</head>
+<body>
+
+<!-- ═══════════════════ HEADER ═══════════════════ -->
+<header class="ge-header">
+    <div class="brand">
+        <span class="eye">👁</span>
+        <h1>GOD'S EYE</h1>
+        <span class="live-badge">LIVE</span>
+    </div>
+    <div class="meta">
+        <span>Last refresh: <strong id="lastRefresh">{{ last_refresh }}</strong></span>
+        <span>Logged in as: <strong>{{ request.user.username }}</strong></span>
+        <button class="refresh-btn" onclick="location.reload()"><i class="fas fa-sync-alt"></i> Refresh</button>
+        <button class="refresh-btn" onclick="liveRefresh()"><i class="fas fa-bolt"></i> Live Update</button>
+        <a href="/admin/" style="color:var(--muted);text-decoration:none;font-size:12px;"><i class="fas fa-arrow-left"></i> Admin</a>
+    </div>
+</header>
+
+<!-- ═══════════════════ STAT BAR ═══════════════════ -->
+<div class="stats-bar">
+    <div class="stat-card stat-blue">
+        <div class="val" id="totalActive">{{ total_active }}</div>
+        <div class="lbl">Active Sessions</div>
+    </div>
+    <div class="stat-card stat-green">
+        <div class="val" id="apiCalls1hr">{{ api_calls_1hr }}</div>
+        <div class="lbl">API Calls (1 hr)</div>
+    </div>
+    <div class="stat-card {% if failed_logins_24hr > 0 %}stat-red{% else %}stat-green{% endif %}">
+        <div class="val" id="failedLogins">{{ failed_logins_24hr }}</div>
+        <div class="lbl">Failed Logins (24 h)</div>
+    </div>
+    <div class="stat-card stat-yellow">
+        <div class="val" id="avgResponseTime">{{ avg_response_time }}ms</div>
+        <div class="lbl">Avg Response</div>
+    </div>
+    <div class="stat-card stat-purple">
+        <div class="val" id="auditToday">{{ audit_logs_today }}</div>
+        <div class="lbl">Audit Events Today</div>
+    </div>
+</div>
+
+<!-- ═══════════════════ TABS ═══════════════════ -->
+<div class="tab-bar">
+    <button class="tab-btn active" data-tab="sessions"><i class="fas fa-wifi"></i>Live Sessions</button>
+    <button class="tab-btn" data-tab="api"><i class="fas fa-tachometer-alt"></i>API Monitor</button>
+    <button class="tab-btn" data-tab="audit"><i class="fas fa-clipboard-list"></i>Audit Logs</button>
+    <button class="tab-btn" data-tab="security"><i class="fas fa-shield-alt"></i>Security</button>
+    <button class="tab-btn" data-tab="traffic"><i class="fas fa-chart-line"></i>Traffic</button>
+    <button class="tab-btn" data-tab="system"><i class="fas fa-server"></i>System Health</button>
+</div>
+
+<!-- ═══════════════════ TAB: LIVE SESSIONS ═══════════════════ -->
+<div class="tab-panel active" id="tab-sessions">
+    <div class="grid-3">
+        <div class="card">
+            <div class="card-title">Total Online Now</div>
+            <div style="font-size:42px;font-weight:700;color:var(--blue);text-align:center;" id="liveTotal">{{ total_active }}</div>
+        </div>
+        <div class="card">
+            <div class="card-title">Admin Users</div>
+            <div style="font-size:42px;font-weight:700;color:var(--purple);text-align:center;">{{ admin_sessions_count }}</div>
+        </div>
+        <div class="card">
+            <div class="card-title">Anonymous Visitors</div>
+            <div style="font-size:42px;font-weight:700;color:var(--green);text-align:center;">{{ anon_sessions_count }}</div>
+        </div>
+    </div>
+
+    <div class="section-title">Active Sessions (last 5 minutes)</div>
+    <div class="ge-table-wrap">
+        <table class="ge-table">
+            <thead><tr>
+                <th>Type</th><th>User / Visitor</th><th>IP Address</th><th>Current Page</th><th>Last Activity</th><th>User Agent</th>
+            </tr></thead>
+            <tbody id="sessionsBody">
+            {% for s in active_sessions %}
+            <tr>
+                <td>
+                    {% if s.session_type == 'admin' %}
+                        <span class="badge badge-purple">Admin</span>
+                    {% else %}
+                        <span class="badge badge-green">Visitor</span>
+                    {% endif %}
+                </td>
+                <td>{{ s.user.username|default:"Anonymous" }}</td>
+                <td><span class="ip-tag">{{ s.ip_address|default:"—" }}</span></td>
+                <td style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ s.page_url|default:"—" }}</td>
+                <td>{{ s.last_activity|date:"H:i:s" }}</td>
+                <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);">{{ s.user_agent|truncatechars:60 }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" style="text-align:center;color:var(--muted);padding:30px;">No active sessions</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ═══════════════════ TAB: API MONITOR ═══════════════════ -->
+<div class="tab-panel" id="tab-api">
+    <div class="grid-3">
+        <div class="card">
+            <div class="mini-stat"><span class="label">Calls (last 1 hr)</span><span class="value" style="color:var(--blue)">{{ api_calls_1hr }}</span></div>
+            <div class="mini-stat"><span class="label">Calls (last 24 hr)</span><span class="value">{{ api_calls_24hr }}</span></div>
+            <div class="mini-stat"><span class="label">Total recorded</span><span class="value">{{ total_api_calls }}</span></div>
+        </div>
+        <div class="card">
+            <div class="mini-stat"><span class="label">Avg Response (24 hr)</span><span class="value" style="color:var(--yellow)">{{ avg_response_time }} ms</span></div>
+            <div class="mini-stat"><span class="label">Peak Response (24 hr)</span><span class="value" style="color:var(--red)">{{ max_response_time }} ms</span></div>
+        </div>
+        <div class="card">
+            <div class="card-title">Top Endpoints (24 hr)</div>
+            {% for ep in top_endpoints %}
+            <div style="margin-bottom:8px;">
+                <div style="display:flex;justify-content:space-between;font-size:12px;">
+                    <span style="color:var(--blue);font-family:monospace;">{{ ep.path|truncatechars:30 }}</span>
+                    <span style="color:var(--muted)">{{ ep.call_count }} calls</span>
+                </div>
+                <div class="prog-bar-bg">
+                    <div class="prog-bar" style="background:var(--blue);width:{% widthratio ep.call_count api_calls_24hr 100 %}%;"></div>
+                </div>
+            </div>
+            {% empty %}
+            <p style="color:var(--muted);">No API calls recorded yet</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="section-title">Recent API Calls</div>
+    <div class="ge-table-wrap">
+        <table class="ge-table">
+            <thead><tr>
+                <th>Time</th><th>Method</th><th>Path</th><th>Status</th><th>Response (ms)</th><th>IP</th><th>User</th><th>AJAX</th>
+            </tr></thead>
+            <tbody id="apiCallsBody">
+                <tr><td colspan="8" style="text-align:center;color:var(--muted);padding:20px;">Loading…</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ═══════════════════ TAB: AUDIT LOGS ═══════════════════ -->
+<div class="tab-panel" id="tab-audit">
+    <div class="grid-2" style="margin-bottom:16px;">
+        <div class="card">
+            <div class="mini-stat"><span class="label">Total audit events</span><span class="value">{{ total_audit_logs }}</span></div>
+            <div class="mini-stat"><span class="label">Events today</span><span class="value" style="color:var(--blue)">{{ audit_logs_today }}</span></div>
+        </div>
+        <div class="card">
+            <div class="card-title">Action Breakdown (24 hr)</div>
+            {% for ac in audit_action_counts %}
+            <div class="mini-stat">
+                <span class="label">{{ ac.action_type }}</span>
+                <span class="value">{{ ac.cnt }}</span>
+            </div>
+            {% empty %}
+            <p style="color:var(--muted);">No events in last 24 hr</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="filter-row">
+        <input type="text" id="auditSearch" placeholder="Search logs…" oninput="filterAuditTable()">
+        <select id="auditActionFilter" onchange="filterAuditTable()">
+            <option value="">All action types</option>
+            <option value="user_login">User Login</option>
+            <option value="report_submitted">Report Submitted</option>
+            <option value="report_assigned">Report Assigned</option>
+            <option value="status_changed">Status Changed</option>
+            <option value="feedback_submitted">Feedback Submitted</option>
+            <option value="report_viewed">Report Viewed</option>
+            <option value="admin_action">Admin Action</option>
+        </select>
+    </div>
+
+    <div class="ge-table-wrap">
+        <table class="ge-table" id="auditTable">
+            <thead><tr>
+                <th>Timestamp</th><th>User</th><th>Action</th><th>IP Address</th><th>Report</th><th>Details</th>
+            </tr></thead>
+            <tbody>
+            {% for log in audit_logs %}
+            <tr>
+                <td style="white-space:nowrap;">{{ log.timestamp|date:"d M Y H:i:s" }}</td>
+                <td>{{ log.user.username|default:"System" }}</td>
+                <td>
+                    {% if log.action_type == 'user_login' %}
+                        <span class="badge {% if 'failed' in log.details|lower %}badge-red{% else %}badge-green{% endif %}">{{ log.action_type }}</span>
+                    {% elif log.action_type == 'report_submitted' %}
+                        <span class="badge badge-blue">{{ log.action_type }}</span>
+                    {% elif log.action_type == 'admin_action' or log.action_type == 'developer_only' %}
+                        <span class="badge badge-purple">{{ log.action_type }}</span>
+                    {% else %}
+                        <span class="badge badge-grey">{{ log.action_type }}</span>
+                    {% endif %}
+                </td>
+                <td><span class="ip-tag">{{ log.ip_address|default:"—" }}</span></td>
+                <td>{{ log.report.reference_number|default:"—" }}</td>
+                <td style="max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);">{{ log.details|truncatechars:80 }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" style="text-align:center;color:var(--muted);padding:30px;">No audit logs</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ═══════════════════ TAB: SECURITY ═══════════════════ -->
+<div class="tab-panel" id="tab-security">
+    {% if failed_logins_24hr > 5 %}
+    <div class="alert-banner alert-danger"><i class="fas fa-exclamation-triangle"></i> <strong>{{ failed_logins_24hr }} failed login attempts</strong> in the last 24 hours — investigate immediately.</div>
+    {% elif failed_logins_24hr > 0 %}
+    <div class="alert-banner alert-warning"><i class="fas fa-exclamation-circle"></i> {{ failed_logins_24hr }} failed login attempt(s) in the last 24 hours.</div>
+    {% else %}
+    <div class="alert-banner alert-ok"><i class="fas fa-check-circle"></i> No failed login attempts in the last 24 hours.</div>
+    {% endif %}
+
+    <div class="grid-2">
+        <div class="card">
+            <div class="card-title">Failed Login Summary</div>
+            <div class="mini-stat"><span class="label">Last 24 hours</span><span class="value" style="color:var(--red)">{{ failed_logins_24hr }}</span></div>
+            <div class="mini-stat"><span class="label">Last 7 days</span><span class="value">{{ failed_logins_7d }}</span></div>
+        </div>
+        <div class="card">
+            <div class="card-title">Suspicious IPs (3+ fails / 24 hr)</div>
+            {% for sip in suspicious_ips %}
+            <div class="mini-stat">
+                <span class="ip-tag" style="color:var(--red)">{{ sip.ip_address }}</span>
+                <span class="badge badge-red">{{ sip.attempts }} attempts</span>
+            </div>
+            {% empty %}
+            <p style="color:var(--muted);font-size:13px;">No suspicious IPs detected</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="section-title">Failed Login Events</div>
+    <div class="ge-table-wrap">
+        <table class="ge-table">
+            <thead><tr><th>Timestamp</th><th>IP Address</th><th>User Agent</th><th>Details</th></tr></thead>
+            <tbody>
+            {% for evt in failed_login_events %}
+            <tr>
+                <td style="white-space:nowrap;">{{ evt.timestamp|date:"d M Y H:i:s" }}</td>
+                <td><span class="ip-tag" style="color:var(--red)">{{ evt.ip_address|default:"Unknown" }}</span></td>
+                <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);">{{ evt.user_agent|truncatechars:50 }}</td>
+                <td>{{ evt.details }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" style="text-align:center;color:var(--muted);padding:30px;">No failed logins recorded</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ═══════════════════ TAB: TRAFFIC ═══════════════════ -->
+<div class="tab-panel" id="tab-traffic">
+    <div class="grid-2">
+        <div class="card">
+            <div class="card-title">Hourly Activity (last 24 hr)</div>
+            <div class="chart-wrap">
+                <canvas id="trafficChart"></canvas>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-title">Top Visited Pages (24 hr)</div>
+            {% for pg in top_pages %}
+            <div style="margin-bottom:10px;">
+                <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;">
+                    <span style="color:var(--blue);font-family:monospace;">{{ pg.page_url|truncatechars:35 }}</span>
+                    <span style="color:var(--muted)">{{ pg.visits }}</span>
+                </div>
+                <div class="prog-bar-bg">
+                    {% if top_pages.0.visits %}
+                    <div class="prog-bar" style="background:var(--blue);width:{% widthratio pg.visits top_pages.0.visits 100 %}%;"></div>
+                    {% endif %}
+                </div>
+            </div>
+            {% empty %}
+            <p style="color:var(--muted);">No page data yet</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="section-title">All Active Sessions — Location & IP Analysis</div>
+    <div class="ge-table-wrap">
+        <table class="ge-table">
+            <thead><tr><th>IP Address</th><th>Type</th><th>User</th><th>Pages Visited</th><th>Last Page</th><th>First Seen</th></tr></thead>
+            <tbody>
+            {% for s in active_sessions %}
+            <tr>
+                <td><span class="ip-tag">{{ s.ip_address|default:"—" }}</span></td>
+                <td>
+                    {% if s.session_type == 'admin' %}
+                        <span class="badge badge-purple">Admin</span>
+                    {% else %}
+                        <span class="badge badge-green">Visitor</span>
+                    {% endif %}
+                </td>
+                <td>{{ s.user.username|default:"Anonymous" }}</td>
+                <td>—</td>
+                <td style="font-family:monospace;font-size:12px;">{{ s.page_url|default:"—" }}</td>
+                <td>{{ s.started_at|date:"H:i:s" }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" style="text-align:center;color:var(--muted);padding:30px;">No active sessions</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ═══════════════════ TAB: SYSTEM HEALTH ═══════════════════ -->
+<div class="tab-panel" id="tab-system">
+    <div class="grid-3">
+        <div class="card">
+            <div class="card-title">Reports Pipeline</div>
+            <div class="mini-stat"><span class="label">Total reports</span><span class="value">{{ total_reports }}</span></div>
+            <div class="mini-stat"><span class="label">New (unprocessed)</span><span class="value" style="color:var(--blue)">{{ new_reports }}</span></div>
+            <div class="mini-stat"><span class="label">Under investigation</span><span class="value" style="color:var(--yellow)">{{ investigating }}</span></div>
+            <div class="mini-stat"><span class="label">Resolved</span><span class="value" style="color:var(--green)">{{ resolved_reports }}</span></div>
+            <div class="mini-stat"><span class="label">Unassigned</span><span class="value" style="color:{% if unassigned_reports > 0 %}var(--red){% else %}var(--green){% endif %}">{{ unassigned_reports }}</span></div>
+        </div>
+        <div class="card">
+            <div class="card-title">Users & Activity</div>
+            <div class="mini-stat"><span class="label">Active users</span><span class="value">{{ total_users }}</span></div>
+            <div class="mini-stat"><span class="label">Total audit events</span><span class="value">{{ total_audit_logs }}</span></div>
+            <div class="mini-stat"><span class="label">Total messages</span><span class="value">{{ total_messages_cnt }}</span></div>
+            <div class="mini-stat"><span class="label">Total API calls logged</span><span class="value">{{ total_api_calls }}</span></div>
+        </div>
+        <div class="card">
+            <div class="card-title">Performance</div>
+            <div class="mini-stat"><span class="label">Avg response (24 hr)</span>
+                <span class="value" style="color:{% if avg_response_time > 500 %}var(--red){% elif avg_response_time > 200 %}var(--yellow){% else %}var(--green){% endif %}">{{ avg_response_time }} ms</span>
+            </div>
+            <div class="mini-stat"><span class="label">Peak response (24 hr)</span><span class="value" style="color:var(--red)">{{ max_response_time }} ms</span></div>
+            <div class="mini-stat"><span class="label">API calls (1 hr)</span><span class="value">{{ api_calls_1hr }}</span></div>
+            <div class="mini-stat">
+                <span class="label">System status</span>
+                <span class="badge badge-green"><span class="status-dot dot-green"></span>Operational</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-title">Report Resolution Rate</div>
+        {% if total_reports > 0 %}
+        {% with rate=resolved_reports|divisibleby:1 %}
+        <div style="font-size:36px;font-weight:700;color:var(--green);margin-bottom:8px;">
+            {% widthratio resolved_reports total_reports 100 %}%
+        </div>
+        <div class="prog-bar-bg" style="height:10px;">
+            <div class="prog-bar" style="background:var(--green);width:{% widthratio resolved_reports total_reports 100 %}%;"></div>
+        </div>
+        <p style="color:var(--muted);font-size:12px;margin-top:6px;">{{ resolved_reports }} of {{ total_reports }} reports resolved</p>
+        {% endwith %}
+        {% else %}
+        <p style="color:var(--muted);">No reports yet</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- ═══════════════════ SCRIPTS ═══════════════════ -->
+<script>
+// ── Tab switching ────────────────────────────────
+document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    });
+});
+
+// ── Audit table filter ───────────────────────────
+function filterAuditTable() {
+    const q      = document.getElementById('auditSearch').value.toLowerCase();
+    const action = document.getElementById('auditActionFilter').value.toLowerCase();
+    document.querySelectorAll('#auditTable tbody tr').forEach(row => {
+        const text   = row.textContent.toLowerCase();
+        const matchQ = !q      || text.includes(q);
+        const matchA = !action || text.includes(action);
+        row.style.display = (matchQ && matchA) ? '' : 'none';
+    });
+}
+
+// ── Hourly traffic chart ─────────────────────────
+const hourlyLabels = {{ hourly_labels_json|safe }};
+const hourlyValues = {{ hourly_values_json|safe }};
+if (hourlyLabels.length) {
+    const ctx = document.getElementById('trafficChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: hourlyLabels,
+            datasets: [{
+                label: 'Audit Events',
+                data: hourlyValues,
+                backgroundColor: 'rgba(88,166,255,0.4)',
+                borderColor: 'rgba(88,166,255,0.9)',
+                borderWidth: 1,
+                borderRadius: 3,
+            }]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { ticks: { color: '#8b949e', font: { size: 10 } }, grid: { color: '#21262d' } },
+                y: { ticks: { color: '#8b949e' }, grid: { color: '#21262d' }, beginAtZero: true },
+            }
+        }
+    });
+}
+
+// ── Populate API calls table from JSON ───────────
+const apiCallsData = {{ recent_api_calls_json|safe }};
+(function populateApiTable() {
+    const tbody = document.getElementById('apiCallsBody');
+    if (!apiCallsData.length) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#8b949e;padding:20px;">No API calls recorded yet. They will appear as users interact with the system.</td></tr>';
+        return;
+    }
+    tbody.innerHTML = apiCallsData.map(r => {
+        const sc   = r.status_code || '—';
+        const scClass = sc >= 500 ? 'badge-red' : sc >= 400 ? 'badge-yellow' : sc >= 200 ? 'badge-green' : 'badge-grey';
+        const ms   = r.response_time_ms ? r.response_time_ms.toFixed(0) + ' ms' : '—';
+        const msColor = r.response_time_ms > 500 ? 'var(--red)' : r.response_time_ms > 200 ? 'var(--yellow)' : 'var(--green)';
+        return `<tr>
+            <td style="white-space:nowrap;color:#8b949e">${r.timestamp}</td>
+            <td><span class="badge badge-blue">${r.method}</span></td>
+            <td style="font-family:monospace;font-size:12px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${r.path}</td>
+            <td><span class="badge ${scClass}">${sc}</span></td>
+            <td style="color:${msColor}">${ms}</td>
+            <td><span class="ip-tag">${r.ip_address || '—'}</span></td>
+            <td>${r['user__username'] || 'Anon'}</td>
+            <td>${r.is_ajax ? '<span class="badge badge-purple">AJAX</span>' : '<span class="badge badge-grey">Page</span>'}</td>
+        </tr>`;
+    }).join('');
+})();
+
+// ── Live refresh (AJAX, no full page reload) ─────
+async function liveRefresh() {
+    try {
+        const res  = await fetch('/gods-eye/api/');
+        const data = await res.json();
+
+        document.getElementById('totalActive').textContent    = data.total_active;
+        document.getElementById('apiCalls1hr').textContent    = data.api_calls_1hr;
+        document.getElementById('failedLogins').textContent   = data.failed_logins_24hr;
+        document.getElementById('avgResponseTime').textContent = data.avg_response_ms + 'ms';
+        document.getElementById('auditToday').textContent     = data.audit_today;
+        document.getElementById('liveTotal').textContent      = data.total_active;
+        document.getElementById('lastRefresh').textContent    = data.timestamp;
+
+        // Update sessions table
+        const tbody = document.getElementById('sessionsBody');
+        if (data.sessions.length) {
+            tbody.innerHTML = data.sessions.map(s => `<tr>
+                <td>${s.session_type === 'admin'
+                    ? '<span class="badge badge-purple">Admin</span>'
+                    : '<span class="badge badge-green">Visitor</span>'}</td>
+                <td>${s['user__username'] || 'Anonymous'}</td>
+                <td><span class="ip-tag">${s.ip_address || '—'}</span></td>
+                <td style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${s.page_url || '—'}</td>
+                <td>${s.last_activity}</td>
+                <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#8b949e;">${(s.user_agent || '').substring(0,60)}</td>
+            </tr>`).join('');
+        }
+
+        // Update API calls
+        const apiTbody = document.getElementById('apiCallsBody');
+        if (data.recent_api_calls.length) {
+            apiTbody.innerHTML = data.recent_api_calls.map(r => {
+                const sc = r.status_code || '—';
+                const scClass = sc >= 500 ? 'badge-red' : sc >= 400 ? 'badge-yellow' : 'badge-green';
+                const ms = r.response_time_ms ? r.response_time_ms.toFixed(0) + ' ms' : '—';
+                return `<tr>
+                    <td style="color:#8b949e">${r.timestamp}</td>
+                    <td><span class="badge badge-blue">${r.method}</span></td>
+                    <td style="font-family:monospace;font-size:12px;">${r.path}</td>
+                    <td><span class="badge ${scClass}">${sc}</span></td>
+                    <td>${ms}</td>
+                    <td><span class="ip-tag">${r.ip_address || '—'}</span></td>
+                    <td>—</td><td>—</td>
+                </tr>`;
+            }).join('');
+        }
+    } catch(e) {
+        console.error('Live refresh failed:', e);
+    }
+}
+
+// Auto-refresh every 30 seconds
+setInterval(liveRefresh, 30000);
+</script>
+</body>
+</html>

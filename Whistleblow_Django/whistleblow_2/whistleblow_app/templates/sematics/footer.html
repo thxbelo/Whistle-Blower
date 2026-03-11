@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Footer Only - Whistleblow</title>
+    <style>
+        /* Footer Styles */
+        footer {
+            background-color: #2c3e50;
+            color: white;
+            padding: 50px 5% 20px;
+            margin-top: 10px;
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .footer-section {
+            flex: 1;
+            min-width: 250px;
+            margin-bottom: 20px;
+            padding: 0 15px;
+        }
+
+        .footer-section h3 {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            position: relative;
+            padding-bottom: 10px;
+        }
+
+        .footer-section h3::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 50px;
+            height: 2px;
+            background-color: #3498db;
+        }
+
+        .footer-section p, .footer-section a {
+            color: #bdc3c7;
+            margin-bottom: 10px;
+            display: block;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-section a:hover {
+            color: #3498db;
+        }
+
+        .report-categories {
+            columns: 2;
+            column-gap: 20px;
+        }
+
+        .report-categories li {
+            margin-bottom: 12px;
+            list-style-type: none;
+            position: relative;
+            padding-left: 20px;
+            line-height: 1.4;
+        }
+
+        .report-categories li::before {
+            content: "•";
+            color: #3498db;
+            position: absolute;
+            left: 0;
+            font-weight: bold;
+        }
+
+        .category-main {
+            font-weight: 600;
+            color: #ecf0f1;
+        }
+
+        .category-details {
+            color: #bdc3c7;
+            font-size: 0.9rem;
+            font-style: italic;
+            display: block;
+            margin-top: 4px;
+            margin-left: 5px;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid #34495e;
+            color: #bdc3c7;
+            font-size: 0.9rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .report-categories {
+                columns: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>About the Whistleblowing Platform</h3>
+                <p>The vision of the City of Bulawayo is to be a Smart and Sustainable City by 2030, emphasising core values such as consultative, integrity, innovation and ubuntu. In alignment with this vision and global best practices for ethics and integrity, the City is offering a secure, anonymous platform for all stakeholders to report misconduct without fear, favour, retaliation and/or victimisation.</p>
+            </div>
+            <div class="footer-section">
+                <h3>Report Categories</h3>
+                <ul class="report-categories">
+                    <li>
+                        <span class="category-main">Fraud</span>
+                        <span class="category-details">theft by deception.</span>
+                    </li>
+                    <li>
+                        <span class="category-main">Corruption</span>
+                        <span class="category-details">abuse of public office for private gain (forgery of documents, bribery, etc).</span>
+                    </li>
+                    <li>
+                        <span class="category-main">Theft</span>
+                        <span class="category-details">stealing of City resources.</span>
+                    </li>
+                    <li>
+                        <span class="category-main">Waste</span>
+                        <span class="category-details">intentional or unintentional careless expenditure, consumption, mismanagement, or squandering of City resources.</span>
+                    </li>
+                    <li>
+                        <span class="category-main">Abuse</span>
+                        <span class="category-details">the intentional destruction, diversion, manipulation, misapplication, maltreatment, or misuse of City resources.</span>
+                    </li>
+                    <li>
+                        <span class="category-main">Damage to City property.</span>
+                    </li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Contact Us</h3>
+                <a href="mailto:tipoff@citybyo.co.zw" class="email-contact">tipoff@citybyo.co.zw</a>
+                <a href="#">Hotline: 1-800-WHISTLE</a>
+                <a onclick="location.href='{% url 'report_anon' %}'">Secure Message</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            &copy; 2025 Whistleblower Platform. All rights reserved. | Secure. Anonymous. Protected.
+        </div>
+    </footer>
+</body>
+</html>

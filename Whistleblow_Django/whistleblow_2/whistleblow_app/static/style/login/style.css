@@ -1,0 +1,292 @@
+/* ── CSS custom properties (light mode defaults) ─────────────────── */
+:root {
+    --bg:          #dce6f5;
+    --card-bg:     #ffffff;
+    --card-shadow: 0 8px 32px rgba(60, 90, 150, 0.13);
+    --title-color: #1a2744;
+    --sub-color:   #5a6a8a;
+    --label-color: #4a5568;
+    --input-bg:    #f0f4fb;
+    --input-border:#d0daea;
+    --input-color: #1a2744;
+    --input-icon:  #8a9bb8;
+    --placeholder: #a0aec0;
+    --btn-bg:      #2f6fd4;
+    --btn-hover:   #245bb5;
+    --footer-color:#8a9bb8;
+    --toggle-bg:   rgba(255,255,255,0.7);
+    --toggle-color:#4a5568;
+    --toggle-border:rgba(0,0,0,0.1);
+}
+
+/* ── Dark mode overrides ─────────────────────────────────────────── */
+body.dark-mode {
+    --bg:          #152042;
+    --card-bg:     rgba(255,255,255,0.07);
+    --card-shadow: 0 8px 40px rgba(0,0,0,0.4);
+    --title-color: #ffffff;
+    --sub-color:   #a8bedc;
+    --label-color: #c8d8f0;
+    --input-bg:    rgba(255,255,255,0.1);
+    --input-border:rgba(255,255,255,0.15);
+    --input-color: #ffffff;
+    --input-icon:  #7a9dc8;
+    --placeholder: rgba(255,255,255,0.4);
+    --btn-bg:      #2f6fd4;
+    --btn-hover:   #245bb5;
+    --footer-color:rgba(255,255,255,0.35);
+    --toggle-bg:   rgba(255,255,255,0.1);
+    --toggle-color:#c8d8f0;
+    --toggle-border:rgba(255,255,255,0.15);
+}
+
+/* ── Reset ───────────────────────────────────────────────────────── */
+*, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* ── Body / page ─────────────────────────────────────────────────── */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--bg);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.35s ease;
+    padding: 20px;
+}
+
+/* ── Theme toggle button ─────────────────────────────────────────── */
+.theme-toggle {
+    position: fixed;
+    top: 18px;
+    right: 20px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid var(--toggle-border);
+    background: var(--toggle-bg);
+    color: var(--toggle-color);
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(8px);
+    transition: all 0.3s ease;
+    z-index: 999;
+}
+
+.theme-toggle:hover {
+    transform: scale(1.1);
+    background: var(--btn-bg);
+    color: #fff;
+    border-color: transparent;
+}
+
+/* ── Login wrapper ───────────────────────────────────────────────── */
+.login-wrapper {
+    width: 100%;
+    max-width: 480px;
+}
+
+/* ── Card ────────────────────────────────────────────────────────── */
+.login-card {
+    background: var(--card-bg);
+    border-radius: 20px;
+    box-shadow: var(--card-shadow);
+    padding: 44px 40px 36px;
+    backdrop-filter: blur(12px);
+    transition: background 0.35s ease, box-shadow 0.35s ease;
+}
+
+/* ── Logo section ────────────────────────────────────────────────── */
+.logo-section {
+    text-align: center;
+    margin-bottom: 32px;
+}
+
+.crest-logo {
+    width: 72px;
+    height: auto;
+    margin-bottom: 14px;
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.org-title {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--title-color);
+    letter-spacing: -0.3px;
+    margin-bottom: 6px;
+    transition: color 0.35s ease;
+}
+
+.org-subtitle {
+    font-size: 14px;
+    color: var(--sub-color);
+    letter-spacing: 0.2px;
+    transition: color 0.35s ease;
+}
+
+/* ── Alert messages ──────────────────────────────────────────────── */
+.alert-messages {
+    margin-bottom: 20px;
+}
+
+.alert {
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    margin-bottom: 8px;
+}
+
+.alert.error, .alert.error-message {
+    background: #fde8e8;
+    color: #b91c1c;
+    border: 1px solid #fca5a5;
+}
+
+.alert.success {
+    background: #d1fae5;
+    color: #065f46;
+    border: 1px solid #6ee7b7;
+}
+
+body.dark-mode .alert.error,
+body.dark-mode .alert.error-message {
+    background: rgba(185,28,28,0.2);
+    color: #fca5a5;
+    border-color: rgba(252,165,165,0.3);
+}
+
+body.dark-mode .alert.success {
+    background: rgba(6,95,70,0.25);
+    color: #6ee7b7;
+    border-color: rgba(110,231,183,0.3);
+}
+
+/* ── Form ────────────────────────────────────────────────────────── */
+.form-group {
+    margin-bottom: 20px;
+}
+
+label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--label-color);
+    margin-bottom: 8px;
+    transition: color 0.35s ease;
+}
+
+/* ── Input wrapper with icon ─────────────────────────────────────── */
+.input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.input-icon {
+    position: absolute;
+    left: 14px;
+    color: var(--input-icon);
+    font-size: 15px;
+    pointer-events: none;
+    transition: color 0.35s ease;
+}
+
+.input-wrapper input {
+    width: 100%;
+    padding: 13px 44px 13px 42px;
+    background: var(--input-bg);
+    border: 1.5px solid var(--input-border);
+    border-radius: 10px;
+    font-size: 15px;
+    color: var(--input-color);
+    outline: none;
+    transition: all 0.3s ease;
+}
+
+.input-wrapper input::placeholder {
+    color: var(--placeholder);
+}
+
+.input-wrapper input:focus {
+    border-color: var(--btn-bg);
+    box-shadow: 0 0 0 3px rgba(47, 111, 212, 0.18);
+    background: var(--card-bg);
+}
+
+/* ── Password toggle inside input ───────────────────────────────── */
+.toggle-pw {
+    position: absolute;
+    right: 12px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--input-icon);
+    font-size: 14px;
+    padding: 4px;
+    line-height: 1;
+    transition: color 0.2s;
+}
+
+.toggle-pw:hover {
+    color: var(--btn-bg);
+}
+
+/* ── Login button ────────────────────────────────────────────────── */
+.login-btn {
+    width: 100%;
+    padding: 14px;
+    background: var(--btn-bg);
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: background 0.25s ease, transform 0.15s ease, box-shadow 0.25s ease;
+}
+
+.login-btn:hover {
+    background: var(--btn-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(47, 111, 212, 0.35);
+}
+
+.login-btn:active {
+    transform: translateY(0);
+    box-shadow: none;
+}
+
+/* ── Card footer ─────────────────────────────────────────────────── */
+.card-footer {
+    text-align: center;
+    font-size: 10.5px;
+    letter-spacing: 1.2px;
+    color: var(--footer-color);
+    margin-top: 28px;
+    transition: color 0.35s ease;
+}
+
+/* ── Responsive ──────────────────────────────────────────────────── */
+@media (max-width: 520px) {
+    .login-card {
+        padding: 36px 24px 28px;
+        border-radius: 16px;
+    }
+
+    .org-title {
+        font-size: 22px;
+    }
+}

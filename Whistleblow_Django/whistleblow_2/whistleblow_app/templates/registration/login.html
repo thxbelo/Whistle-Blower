@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Prevent browser from caching this page so back-button always hits the server -->
+    <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <title>City of Bulawayo – Whistleblower Management System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ── Variables ───────────────────────────────────────── */
+        :root {
+            --bg:           #dce6f5;
+            --card-bg:      #ffffff;
+            --card-shadow:  0 8px 40px rgba(60,90,150,.15);
+            --title:        #1a2744;
+            --sub:          #5a6a8a;
+            --label:        #4a5568;
+            --inp-bg:       #f0f4fb;
+            --inp-border:   #d0daea;
+            --inp-color:    #1a2744;
+            --inp-icon:     #8a9bb8;
+            --placeholder:  #a0aec0;
+            --btn:          #2f6fd4;
+            --btn-h:        #245bb5;
+            --foot:         #8a9bb8;
+            --tog-bg:       rgba(255,255,255,.8);
+            --tog-color:    #4a5568;
+        }
+        body.dark {
+            --bg:           #101e3a;
+            --card-bg:      rgba(255,255,255,.07);
+            --card-shadow:  0 8px 48px rgba(0,0,0,.5);
+            --title:        #ffffff;
+            --sub:          #a8bedc;
+            --label:        #c8d8f0;
+            --inp-bg:       rgba(255,255,255,.1);
+            --inp-border:   rgba(255,255,255,.15);
+            --inp-color:    #ffffff;
+            --inp-icon:     #7a9dc8;
+            --placeholder:  rgba(255,255,255,.35);
+            --btn:          #2f6fd4;
+            --btn-h:        #245bb5;
+            --foot:         rgba(255,255,255,.3);
+            --tog-bg:       rgba(255,255,255,.1);
+            --tog-color:    #c8d8f0;
+        }
+
+        /* ── Reset ───────────────────────────────────────────── */
+        *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+        /* ── Page ────────────────────────────────────────────── */
+        html, body {
+            height: 100%;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            transition: background-color .35s ease;
+        }
+
+        /* ── Theme toggle ────────────────────────────────────── */
+        .theme-btn {
+            position: fixed;
+            top: 16px;
+            right: 20px;
+            z-index: 1000;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 1px solid rgba(0,0,0,.12);
+            background: var(--tog-bg);
+            color: var(--tog-color);
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all .3s ease;
+            backdrop-filter: blur(6px);
+        }
+        .theme-btn:hover {
+            background: var(--btn);
+            color: #fff;
+            border-color: transparent;
+            transform: scale(1.1);
+        }
+
+        /* ── Card ────────────────────────────────────────────── */
+        .card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: var(--card-shadow);
+            padding: 44px 40px 36px;
+            width: 100%;
+            max-width: 460px;
+            transition: background .35s ease, box-shadow .35s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        /* ── Logo area ───────────────────────────────────────── */
+        .logo-area {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+        .logo-area img {
+            width: 72px;
+            height: auto;
+            margin-bottom: 14px;
+        }
+        .logo-area h1 {
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--title);
+            letter-spacing: -.3px;
+            margin-bottom: 6px;
+            transition: color .35s;
+        }
+        .logo-area p {
+            font-size: 14px;
+            color: var(--sub);
+            transition: color .35s;
+        }
+
+        /* ── Alerts ──────────────────────────────────────────── */
+        .alerts { margin-bottom: 18px; }
+        .alert {
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 13.5px;
+            margin-bottom: 8px;
+        }
+        .alert.error, .inline-error {
+            background: #fde8e8;
+            color: #b91c1c;
+            border: 1px solid #fca5a5;
+        }
+        .alert.success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #6ee7b7;
+        }
+        body.dark .alert.error, body.dark .inline-error {
+            background: rgba(185,28,28,.2);
+            color: #fca5a5;
+            border-color: rgba(252,165,165,.3);
+        }
+        body.dark .alert.success {
+            background: rgba(6,95,70,.25);
+            color: #6ee7b7;
+            border-color: rgba(110,231,183,.3);
+        }
+
+        /* ── Form ────────────────────────────────────────────── */
+        .form-group { margin-bottom: 20px; }
+
+        label {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: var(--label);
+            margin-bottom: 8px;
+            transition: color .35s;
+        }
+
+        .field {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .field .icon {
+            position: absolute;
+            left: 14px;
+            color: var(--inp-icon);
+            font-size: 15px;
+            pointer-events: none;
+            transition: color .35s;
+        }
+        .field input {
+            width: 100%;
+            padding: 13px 44px 13px 42px;
+            background: var(--inp-bg);
+            border: 1.5px solid var(--inp-border);
+            border-radius: 10px;
+            font-size: 15px;
+            color: var(--inp-color);
+            outline: none;
+            transition: all .3s ease;
+        }
+        .field input::placeholder { color: var(--placeholder); }
+        .field input:focus {
+            border-color: var(--btn);
+            box-shadow: 0 0 0 3px rgba(47,111,212,.18);
+            background: var(--card-bg);
+        }
+
+        /* pw toggle inside input */
+        .pw-toggle {
+            position: absolute;
+            right: 12px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--inp-icon);
+            font-size: 14px;
+            padding: 4px;
+            transition: color .2s;
+        }
+        .pw-toggle:hover { color: var(--btn); }
+
+        /* ── Submit ──────────────────────────────────────────── */
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            background: var(--btn);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: background .25s, transform .15s, box-shadow .25s;
+        }
+        .login-btn:hover {
+            background: var(--btn-h);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(47,111,212,.35);
+        }
+        .login-btn:active { transform: translateY(0); box-shadow: none; }
+
+        /* ── Footer ──────────────────────────────────────────── */
+        .card-foot {
+            text-align: center;
+            font-size: 10.5px;
+            letter-spacing: 1.2px;
+            color: var(--foot);
+            margin-top: 28px;
+            transition: color .35s;
+        }
+
+        /* ── Responsive ──────────────────────────────────────── */
+        @media (max-width: 520px) {
+            .card { padding: 36px 22px 28px; border-radius: 16px; }
+            .logo-area h1 { font-size: 22px; }
+        }
+    </style>
+</head>
+<body>
+
+    <button class="theme-btn" id="themeBtn" title="Toggle dark / light mode">
+        <i class="fas fa-moon" id="themeIcon"></i>
+    </button>
+
+    <div class="card">
+
+        <div class="logo-area">
+            <img src="{% static 'imgs/logos.png' %}" alt="City of Bulawayo Crest">
+            <h1>City of Bulawayo</h1>
+            <p>Whistleblower Management System</p>
+        </div>
+
+        {% if messages %}
+        <div class="alerts">
+            {% for message in messages %}
+            <div class="alert {% if message.tags %}{{ message.tags }}{% endif %}">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <form method="POST" action="{% url 'login' %}" id="loginForm">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.GET.next }}">
+
+            <div class="form-group">
+                <label for="username">USERNAME</label>
+                <div class="field">
+                    <i class="fas fa-user icon"></i>
+                    <input type="text" id="username" name="username"
+                           placeholder="Enter your username" required autofocus>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="password">PASSWORD</label>
+                <div class="field">
+                    <i class="fas fa-lock icon"></i>
+                    <input type="password" id="password" name="password"
+                           placeholder="Enter your password" required>
+                    <button type="button" class="pw-toggle" id="pwToggle" tabindex="-1">
+                        <i class="fas fa-eye" id="pwIcon"></i>
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" class="login-btn">LOGIN</button>
+        </form>
+
+        <div class="card-foot">
+            BULAWAYO CITY COUNCIL &bull; SECURE PORTAL V1.0
+        </div>
+    </div>
+
+    <script>
+        /* ── Theme ─────────────────────────────────────────── */
+        const body      = document.body;
+        const themeBtn  = document.getElementById('themeBtn');
+        const themeIcon = document.getElementById('themeIcon');
+        const PREF_KEY  = 'bcc_dark';
+
+        function setTheme(dark) {
+            body.classList.toggle('dark', dark);
+            themeIcon.className = dark ? 'fas fa-sun' : 'fas fa-moon';
+        }
+
+        setTheme(localStorage.getItem(PREF_KEY) === '1');
+
+        themeBtn.addEventListener('click', () => {
+            const dark = !body.classList.contains('dark');
+            setTheme(dark);
+            localStorage.setItem(PREF_KEY, dark ? '1' : '0');
+        });
+
+        /* ── Password toggle ────────────────────────────────── */
+        document.getElementById('pwToggle').addEventListener('click', function () {
+            const pw   = document.getElementById('password');
+            const show = pw.type === 'password';
+            pw.type = show ? 'text' : 'password';
+            document.getElementById('pwIcon').className = show ? 'fas fa-eye-slash' : 'fas fa-eye';
+        });
+
+        /* ── Validation ─────────────────────────────────────── */
+        document.getElementById('loginForm').addEventListener('submit', function (e) {
+            document.querySelector('.inline-error')?.remove();
+            const u = document.getElementById('username').value.trim();
+            const p = document.getElementById('password').value.trim();
+            if (!u || !p) {
+                e.preventDefault();
+                const div = document.createElement('div');
+                div.className = 'alert inline-error';
+                div.textContent = !u ? 'Please enter your username.' : 'Please enter your password.';
+                this.before(div);
+            }
+        });
+
+        /* ── Resume URL after inactivity logout ─────────────── */
+        // After a successful login Django redirects to the dashboard.
+        // The dashboard page then checks sessionStorage and redirects the
+        // user back to their exact previous URL (with filters/search intact).
+        // Here on the login page we just show an info banner if we detect
+        // the user was logged out by the inactivity timer.
+        (function () {
+            var resumed = sessionStorage.getItem('bcc_resume_url');
+            if (resumed) {
+                // Session expired — show a subtle notice so the user knows why they're here
+                var existing = document.querySelector('.alerts');
+                if (!existing) {
+                    var alerts = document.createElement('div');
+                    alerts.className = 'alerts';
+                    document.querySelector('.card').insertBefore(
+                        alerts,
+                        document.getElementById('loginForm')
+                    );
+                    existing = alerts;
+                }
+                if (!document.querySelector('.session-expired-notice')) {
+                    var notice = document.createElement('div');
+                    notice.className = 'alert session-expired-notice';
+                    notice.style.cssText = 'background:#fff8e1;color:#7d5a00;border:1px solid #ffe082;';
+                    notice.innerHTML = '&#9888; Your session expired due to inactivity. Log in to resume where you left off.';
+                    existing.prepend(notice);
+                }
+            }
+        }());
+    </script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python manage.py makemigrations:*)",
+      "Bash(python manage.py migrate:*)",
+      "Bash(python manage.py runserver)",
+      "Bash(python manage.py shell:*)",
+      "Bash(cd:*)",
+      "Bash(\"C:\\\\Users\\\\DELL\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\python.exe\" -c \"import django; print\\(django.get_version\\(\\)\\)\")"
+    ]
+  }
+}

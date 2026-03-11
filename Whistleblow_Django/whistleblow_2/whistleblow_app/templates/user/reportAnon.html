@@ -1,0 +1,569 @@
+{% extends "sematics/base.html" %}
+{% load static %}
+
+{% block title %}
+  <title>Report Anonymously</title>
+{% endblock title %}
+
+{% block content %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Link to external CSS -->
+    <link rel="stylesheet" href="{% static 'style/reportAnon/style.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* ==================== DARK MODE - Django Admin Style ==================== */
+
+        .dark-mode-toggle {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 20px;
+            color: #2c3e50;
+            padding: 8px 12px;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+            margin-right: 15px;
+        }
+
+        .dark-mode-toggle:hover {
+            background-color: rgba(52, 152, 219, 0.1);
+            color: #3498db;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Beautiful Back Home Button */
+        .report-btn {
+            background: linear-gradient(135deg, #3498db, #2ecc71);
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .report-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .report-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.5);
+        }
+
+        .report-btn:hover::before {
+            left: 100%;
+        }
+
+        .report-btn:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 8px rgba(52, 152, 219, 0.4);
+        }
+
+        .report-btn i {
+            font-size: 18px;
+            transition: transform 0.3s ease;
+        }
+
+        .report-btn:hover i {
+            transform: translateX(-4px);
+        }
+
+        body.dark-mode {
+            --bg-primary: #0a1929;
+            --bg-secondary: #132f4c;
+            --bg-tertiary: #1e3a5f;
+            --card-bg: #173151;
+            --text-primary: rgba(255, 255, 255, 0.87);
+            --text-secondary: rgba(255, 255, 255, 0.6);
+            --text-disabled: rgba(255, 255, 255, 0.38);
+            --border-color: rgba(96, 165, 250, 0.2);
+            --divider-color: rgba(96, 165, 250, 0.15);
+            --hover-bg: rgba(96, 165, 250, 0.1);
+            --shadow: rgba(0, 0, 0, 0.5);
+            --accent-blue: #60a5fa;
+            --accent-green: #5fad56;
+            --accent-orange: #ffc107;
+            --accent-red: #ef5350;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        body.dark-mode .dark-mode-toggle {
+            color: var(--accent-orange);
+        }
+
+        body.dark-mode .dark-mode-toggle:hover {
+            background-color: var(--hover-bg);
+        }
+
+        body.dark-mode .header-container {
+            background-color: var(--bg-secondary);
+            box-shadow: 0 2px 4px var(--shadow);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        body.dark-mode .site-name {
+            color: var(--text-primary);
+        }
+
+        body.dark-mode .report-container {
+            background-color: var(--bg-primary);
+        }
+
+        body.dark-mode .report-box {
+            background-color: var(--card-bg);
+            box-shadow: 0 2px 4px var(--shadow);
+            border: 1px solid var(--border-color);
+        }
+
+        body.dark-mode .report-header h2 {
+            color: var(--text-primary);
+        }
+
+        body.dark-mode .report-header p {
+            color: var(--text-secondary);
+        }
+
+        body.dark-mode .form-group label {
+            color: var(--text-primary);
+        }
+
+        body.dark-mode #id_report_title,
+        body.dark-mode textarea,
+        body.dark-mode select,
+        body.dark-mode .form-control,
+        body.dark-mode input[type="text"],
+        body.dark-mode input[type="email"],
+        body.dark-mode input[type="tel"],
+        body.dark-mode input[type="date"],
+        body.dark-mode input[type="number"],
+        body.dark-mode input[type="file"],
+        body.dark-mode input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]) {
+            background-color: var(--bg-tertiary) !important;
+            color: var(--text-primary) !important;
+            border: 1px solid var(--border-color);
+        }
+
+        body.dark-mode #id_report_title:focus,
+        body.dark-mode textarea:focus,
+        body.dark-mode select:focus,
+        body.dark-mode .form-control:focus,
+        body.dark-mode input[type="text"]:focus,
+        body.dark-mode input[type="email"]:focus,
+        body.dark-mode input[type="tel"]:focus,
+        body.dark-mode input[type="date"]:focus,
+        body.dark-mode input[type="number"]:focus {
+            border-color: var(--accent-blue);
+            outline: none;
+        }
+
+        body.dark-mode select option {
+            background-color: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        body.dark-mode .submit-btn {
+            background-color: var(--accent-blue);
+        }
+
+        body.dark-mode .submit-btn:hover {
+            opacity: 0.9;
+        }
+
+        body.dark-mode .report-btn {
+            background-color: var(--accent-green);
+            color: white;
+        }
+
+        body.dark-mode .report-btn:hover {
+            opacity: 0.9;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-content {
+            background-color: #fff;
+            margin: 15% auto;
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.3s ease;
+        }
+
+        .modal-content h2 {
+            color: #27ae60;
+            margin-bottom: 15px;
+            font-size: 24px;
+        }
+
+        .modal-content p {
+            color: #2c3e50;
+            font-size: 16px;
+            margin: 10px 0;
+        }
+
+        .modal-content strong {
+            color: #3498db;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        body.dark-mode .modal {
+            background-color: rgba(0, 0, 0, 0.7);
+        }
+
+        body.dark-mode .modal-content {
+            background-color: var(--card-bg);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 8px 16px var(--shadow);
+        }
+
+        body.dark-mode .modal-content h2 {
+            color: var(--text-primary);
+        }
+
+        body.dark-mode .modal-content p {
+            color: var(--text-secondary);
+        }
+
+        body.dark-mode .optional-section {
+            background-color: var(--bg-tertiary);
+            border-left: 4px solid var(--accent-blue);
+        }
+
+        body.dark-mode .optional-section h3 {
+            color: var(--text-primary);
+        }
+
+        body.dark-mode .char-count {
+            color: var(--text-secondary);
+        }
+
+        body.dark-mode .checkbox-option label {
+            color: var(--text-primary);
+        }
+
+        body.dark-mode .file-upload-text {
+            color: var(--text-secondary);
+        }
+
+        body.dark-mode .file-upload-text strong {
+            color: var(--accent-blue);
+        }
+
+        body.dark-mode .error-container {
+            background-color: rgba(239, 83, 80, 0.15) !important;
+            border-color: var(--accent-red) !important;
+        }
+
+        body.dark-mode .error-container h3 {
+            color: var(--accent-red) !important;
+        }
+
+        body.dark-mode .error-container ul {
+            color: var(--text-primary) !important;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Preloader -->
+    <div class="preloader" id="preloader">
+        <div class="preloader-content">
+            <div class="whistle-loader">
+                <div class="whistle-icon"></div>
+            </div>
+            <div class="sound-wave">
+                <span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <div class="preloader-text">Whistleblower</div>
+            <div class="preloader-subtext">Securely loading your reporting platform</div>
+        </div>
+    </div>
+
+    <!-- Main Header -->
+    <header class="header-container">
+        <div class="logo-container">
+            <!-- Example: if you have a logo image -->
+            <!-- <img class="logo-placeholder" src="{% static 'imgs/logos.png' %}" alt="WB Logo"> -->
+            <img class="logo-placeholder" src="{% static 'imgs/logos.png' %}" alt="WB Logo">
+            <h1 class="site-name">Whistleblower</h1>
+        </div>
+        <div class="header-actions">
+            <button id="darkModeToggle" class="dark-mode-toggle" title="Toggle Dark Mode">
+                <i class="fas fa-moon"></i>
+            </button>
+            <button class="report-btn" onclick="location.href='{% url 'home' %}'">
+                <i class="fas fa-home"></i>
+                Back Home
+            </button>
+        </div>
+    </header>
+
+    <!-- Report Container -->
+    <div class="report-container">
+        <div class="report-box">
+            <div class="report-header">
+                <div class="whistle-small"></div>
+                <h2>Report Anonymously</h2>
+                <p>Your information will be kept confidential. All fields marked with * are required.</p>
+                
+            </div>
+            
+            <form id="reportForm" method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <!-- Display form errors -->
+                {% if form.errors %}
+                <div class="error-container" style="background-color: #fee; border: 2px solid #f44; border-radius: 8px; padding: 20px; margin-bottom: 20px;">
+                    <h3 style="color: #c00; margin-top: 0;">Please correct the following errors:</h3>
+                    <ul style="color: #c00; margin: 10px 0;">
+                        {% for field in form %}
+                            {% if field.errors %}
+                                {% for error in field.errors %}
+                                    <li><strong>{{ field.label }}:</strong> {{ error }}</li>
+                                {% endfor %}
+                            {% endif %}
+                        {% endfor %}
+                        {% if form.non_field_errors %}
+                            {% for error in form.non_field_errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        {% endif %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                <!-- Report Title -->
+                 
+                <div class="form-group">
+                    <label for="reportTitle" class="required">What is the allegation</label>
+                    {{form.report_title}}
+                </div>
+                
+                <!-- Describe What Happened -->
+                <div class="form-group">
+                    <label for="whatHappened" class="required">Describe What Happened?</label>
+                    {{form.what_happened}}
+                </div>
+                
+                <!-- Where was it committed -->
+                <div class="form-group">
+                    <label for="whereCommitted" class="required">Where was it committed?</label>
+                    {{form.where_committed}}
+                </div>
+                
+                <!-- Who was involved -->
+                <div class="form-group">
+                    <label for="whoInvolved" class="required">Who was involved </label>
+                    {{form.who_involved}}
+                </div>
+                
+                <!-- When was it committed -->
+                <div class="form-group date-input">
+                    <label for="whenCommitted" class="required">When was it committed?</label>
+                    {{form.when_committed}}
+                </div>
+                
+                <!-- How was it committed -->
+                <!--<div class="form-group">
+                    <label for="howCommitted" class="required">How was it committed?</label>
+                    {{form.how_committed}}
+                     <div class="char-count"><span id="howCount">0</span>/500 characters</div>
+                </div> -->
+                
+                <!-- How much is involved -->
+                <div class="form-group">
+                    <label for="amountInvolved" class="">How much is involved?(specify currency)</label>
+                    {{form.amount_involved}}
+                </div>
+                
+                <!-- Property damaged? -->
+                <div class="form-group">
+                    <label class="required">Property damaged?</label>
+                    {{form.property_damaged}}
+                </div>
+                
+                <!-- Action taken -->
+                 <!-- 
+                <div class="form-group">
+                    <label for="actionTaken" class="required">Action taken</label>
+                    {{form.action_taken}}
+                    <div class="char-count"><span id="actionCount">0</span>/500 characters</div>
+                </div>
+                -->
+                <!-- Responsible Department -->
+                <div class="form-group">
+                    <label for="responsibleDept" class="">Responsible Department</label>
+                    {{form.responsible_dept}}
+                </div>
+                
+                <div class="form-group">
+    <label for="id_crime_category" class="required">Crime Category</label>
+    {{form.crime_category}}
+</div>
+
+<!-- Specify Other Category (initially hidden) -->
+                 <div class="form-group" id="specifyOtherGroup" style="display: none;">
+    <label for="specifyOther" class="required">Specify</label>
+    {{ form.specify_other }}
+    <div class="char-count"><span id="specifyCount">0</span>/200 characters</div>
+</div>
+                
+                <!-- Attach Evidence (Optional) -->
+                <div class="form-group">
+    <label for="id_evidence">Attach Evidence (Optional)</label>
+    <div class="file-input-wrapper">
+        {{ form.evidence }}
+        <button type="button" class="clear-file-btn" style="display: none;">
+            <i class="fas fa-times"></i> Clear File
+        </button>
+    </div>
+    <div id="fileList"></div>
+</div>
+                
+                <!-- Optional Disclosure Section -->
+                <div class="optional-section">
+                    <h3>Disclose yourself if you want!</h3>
+                    <p>This information is completely optional. If provided, it may help us follow up with you for additional details.</p>
+                    
+                    <div class="form-group">
+                        <label for="reporterName">Full Name</label>
+                        {{form.reporter_name}}
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="reporterEmail">Email Address</label>
+                        {{form.reporter_email}}
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="reporterPhone">Phone Number</label>
+                        {{form.reporter_phone}}
+                    </div>
+                </div>
+                
+                <!-- Submit Button -->
+                <button type="submit" class="submit-btn">Submit Report Securely</button>
+            </form>
+        </div>
+    </div>
+    {% if submitted %}
+<div id="thankYouModal" class="modal">
+  <div class="modal-content">
+    <h2>THANK YOU FOR REPORTING!!</h2>
+    <p>Your reference number is <strong>{{ reference_number }}</strong></p>
+  </div>
+</div>
+
+<script>
+  // Optionally trigger a JS modal or style this with CSS
+  document.getElementById("thankYouModal").style.display = "block";
+</script>
+{% endif %}
+
+    <style>
+        #id_report_title,#id_what_happened, #d_where_commited, #id_who_involved, #id_when_committed,
+        #id_how_committed, #id_amount_involved, #id_property_damaged,#id_action_taken, #id_responsible_dept,
+        #id_crime_category, #id_specify_other, #id_evidence, #id_reporter_name, #id_reporter_email, #id_reporter_phone, #id_where_committed{
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ecf0f1;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: all 0.3s;
+            resize: vertical;
+        }
+    </style>
+
+    <script>
+        // Dark Mode Toggle
+        (function() {
+            const darkModeToggle = document.getElementById('darkModeToggle');
+            const body = document.body;
+            const icon = darkModeToggle.querySelector('i');
+
+            // Check for saved dark mode preference
+            const isDarkMode = localStorage.getItem('darkMode') === 'enabled';
+            if (isDarkMode) {
+                body.classList.add('dark-mode');
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+            }
+
+            // Toggle dark mode on button click
+            darkModeToggle.addEventListener('click', function() {
+                body.classList.toggle('dark-mode');
+                if (body.classList.contains('dark-mode')) {
+                    icon.classList.remove('fa-moon');
+                    icon.classList.add('fa-sun');
+                    localStorage.setItem('darkMode', 'enabled');
+                } else {
+                    icon.classList.remove('fa-sun');
+                    icon.classList.add('fa-moon');
+                    localStorage.setItem('darkMode', 'disabled');
+                }
+            });
+        })();
+    </script>
+
+    <script src="{% static 'style/reportAnon/scripts.js' %}"></script>
+</body>
+</html>
+{% endblock content %}

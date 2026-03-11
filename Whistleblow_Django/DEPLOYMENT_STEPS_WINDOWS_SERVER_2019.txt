@@ -1,0 +1,446 @@
+================================================================================
+   WHISTLEBLOWER SYSTEM - WINDOWS SERVER 2019 DEPLOYMENT GUIDE
+   Domain: whistleblower.citybyo.co.zw
+   Server: Windows Server 2019 + IIS
+   App: Django 5.1.4 (whistleblow_2)
+   Date: 2026-03-03
+================================================================================
+
+WHAT IS ALREADY DONE (No action needed)
+----------------------------------------
+[x] All Django code, views, models
+[x] 28 database migrations (applied on SQLite)
+[x] Static files compiled (staticfiles/ folder)
+[x] 59 media/evidence files
+[x] Security settings (HSTS, CSRF, sessions, brute-force protection)
+[x] .env.example template
+[x] Virtual environment + packages installed
+
+WHAT STILL NEEDS TO BE DONE
+-----------------------------
+[ ] STEP 1  - Copy project to server
+[ ] STEP 2  - Install Waitress (replaces Gunicorn on Windows)
+[ ] STEP 3  - Update .env file with production values
+[ ] STEP 4  - Run migrations and create superuser
+[ ] STEP 5  - Verify deployment check passes
+[ ] STEP 6  - Create startup script
+[ ] STEP 7  - Install NSSM and register Windows Service
+[ ] STEP 8  - Configure IIS + create web.config
+[ ] STEP 9  - SSL Certificate via win-acme
+[ ] STEP 10 - DNS A Record
+
+
+================================================================================
+STEP 1 — COPY PROJECT TO THE SERVER
+================================================================================
+
+On your Windows Server 2019, create this folder:
+
+    C:\webapps\whistleblower\
+
+Copy the entire contents of:
+
+    Whistleblow_Django\whistleblow_2\
+
+...into C:\webapps\whistleblower\ so that manage.py ends up at:
+
+    C:\webapps\whistleblower\manage.py
+
+Also copy the env\ virtual environment folder.
+
+After copying, your folder should look like:
+
+    C:\webapps\whistleblower\
+        manage.py
+        requirements.txt
+        .env
+        .env.example
+        db.sqlite3
+        staticfiles\
+        media\
+        whistleblow_2\
+        whistleblow_app\
+        env\
+        templates\
+        static\
+
+
+================================================================================
+STEP 2 — INSTALL WAITRESS (REPLACES GUNICORN)
+================================================================================
+
+NOTE: gunicorn in requirements.txt does NOT run on Windows.
+      Waitress is the Windows-compatible replacement.
+
+Open Command Prompt on the server and run:
+
+    cd C:\webapps\whistleblower
+    env\Scripts\activate
+    pip install waitress
+
+
+================================================================================
+STEP 3 — UPDATE THE .env FILE (CRITICAL — DO THIS BEFORE ANYTHING ELSE)
+================================================================================
+
+Edit the file:  C:\webapps\whistleblower\.env
+
+Replace ALL existing content with the following
+(fill in your real values where indicated):
+
+-------- PASTE THIS INTO .env --------
+
+# SECURITY
+DJANGO_SECRET_KEY=<generate-new-key-see-below>
+DJANGO_DEBUG=False
+DJANGO_ALLOWED_HOSTS=whistleblower.citybyo.co.zw
+
+# CSRF - must match your HTTPS domain exactly
+CSRF_TRUSTED_ORIGINS=https://whistleblower.citybyo.co.zw
+
+# DATABASE - Leave these out to use SQLite (default)
+# Or fill in PostgreSQL details if using PostgreSQL:
+# DB_ENGINE=django.db.backends.postgresql
+# DB_NAME=whistleblower_db
+# DB_USER=wb_user
+# DB_PASSWORD=<strong-password>
+# DB_HOST=localhost
+# DB_PORT=5432
+
+# EMAIL (for password resets)
+EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
+EMAIL_HOST=smtp.gmail.com
+EMAIL_PORT=587
+EMAIL_USE_TLS=True
+EMAIL_HOST_USER=yourmail@citybyo.co.zw
+EMAIL_HOST_PASSWORD=<gmail-app-password>
+DEFAULT_FROM_EMAIL=Whistleblower System <noreply@citybyo.co.zw>
+
+--------------------------------------
+
+HOW TO GENERATE A NEW SECRET KEY:
+Run this command on the server (with venv active):
+
+    python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
+
+Copy the output and paste it as the value of DJANGO_SECRET_KEY.
+
+WARNING: The old key starting with "django-insecure-" MUST be replaced.
+         Never use it in production.
+
+
+================================================================================
+STEP 4 — RUN MIGRATIONS AND CREATE SUPERUSER
+================================================================================
+
+Run these commands in order (with venv active):
+
+    cd C:\webapps\whistleblower
+    env\Scripts\activate
+
+    python manage.py migrate
+    python manage.py createsuperuser
+    python manage.py collectstatic --noinput
+
+When prompted for superuser:
+  - Choose a strong username (not "admin")
+  - Use a strong password (mix of letters, numbers, symbols)
+
+
+================================================================================
+STEP 5 — VERIFY DEPLOYMENT CHECK
+================================================================================
+
+Run:
+
+    python manage.py check --deploy
+
+Fix any warnings or errors it shows before continuing.
+Common fixes:
+  - ALLOWED_HOSTS must contain your domain
+  - CSRF_TRUSTED_ORIGINS must start with https://
+  - DEBUG must be False
+  - SECRET_KEY must not start with "django-insecure-"
+
+
+================================================================================
+STEP 6 — CREATE STARTUP SCRIPT
+================================================================================
+
+Create a new file:  C:\webapps\whistleblower\start.bat
+
+Paste this content into it:
+
+-------- start.bat --------
+@echo off
+cd C:\webapps\whistleblower
+call env\Scripts\activate
+waitress-serve --port=8080 --threads=4 whistleblow_2.wsgi:application
+---------------------------
+
+TEST IT MANUALLY FIRST:
+Run the bat file from CMD:
+
+    C:\webapps\whistleblower\start.bat
+
+Then open a browser on the server and go to:
+
+    http://localhost:8080
+
+You should see the whistleblower app. If it works, press Ctrl+C to stop it.
+You will run it properly as a service in the next step.
+
+Also create the logs folder:
+
+    mkdir C:\webapps\whistleblower\logs
+
+
+================================================================================
+STEP 7 — INSTALL NSSM AND RUN AS WINDOWS SERVICE
+================================================================================
+
+NSSM (Non-Sucking Service Manager) runs your app as a background Windows service.
+
+1. Download NSSM from:  https://nssm.cc/download
+2. Extract the zip file
+3. Copy nssm.exe to:  C:\nssm\win64\nssm.exe
+
+4. Open CMD as Administrator and run these commands:
+
+    C:\nssm\win64\nssm.exe install WhistleblowerApp "C:\webapps\whistleblower\start.bat"
+
+    C:\nssm\win64\nssm.exe set WhistleblowerApp AppDirectory C:\webapps\whistleblower
+
+    C:\nssm\win64\nssm.exe set WhistleblowerApp AppStdout C:\webapps\whistleblower\logs\app.log
+
+    C:\nssm\win64\nssm.exe set WhistleblowerApp AppStderr C:\webapps\whistleblower\logs\error.log
+
+    C:\nssm\win64\nssm.exe start WhistleblowerApp
+
+5. Verify it is running:
+   - Open Services (services.msc)
+   - Look for "WhistleblowerApp" — status should be "Running"
+   - OR check: http://localhost:8080 in browser
+
+USEFUL NSSM COMMANDS:
+    C:\nssm\win64\nssm.exe stop WhistleblowerApp       (stop the service)
+    C:\nssm\win64\nssm.exe restart WhistleblowerApp    (restart after changes)
+    C:\nssm\win64\nssm.exe remove WhistleblowerApp     (uninstall the service)
+
+
+================================================================================
+STEP 8 — CONFIGURE IIS
+================================================================================
+
+PART A: Install Required IIS Modules
+--------------------------------------
+Download and install both of these from the Microsoft IIS download page:
+  1. URL Rewrite Module
+  2. Application Request Routing (ARR)
+
+PART B: Enable Proxy in ARR
+-----------------------------
+1. Open IIS Manager
+2. Click on the SERVER ROOT (top level, your server name)
+3. Double-click "Application Request Routing Cache"
+4. On the right panel, click "Server Proxy Settings"
+5. Check "Enable proxy"
+6. Click Apply
+
+PART C: Create the IIS Website
+--------------------------------
+1. In IIS Manager, right-click "Sites" -> "Add Website"
+2. Fill in:
+     Site name:     whistleblower
+     Physical path: C:\webapps\whistleblower
+     Binding:
+       Type:      HTTP
+       IP address: All Unassigned
+       Port:      80
+       Host name: whistleblower.citybyo.co.zw
+3. Click OK
+
+PART D: Create web.config
+---------------------------
+Create the file:  C:\webapps\whistleblower\web.config
+
+Paste this exact content:
+
+-------- web.config --------
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+  <system.webServer>
+    <rewrite>
+      <rules>
+        <rule name="Force HTTPS" stopProcessing="true">
+          <match url="(.*)" />
+          <conditions>
+            <add input="{HTTPS}" pattern="^OFF$" />
+          </conditions>
+          <action type="Redirect"
+                  url="https://whistleblower.citybyo.co.zw/{R:1}"
+                  redirectType="Permanent" />
+        </rule>
+        <rule name="Proxy to Django" stopProcessing="true">
+          <match url="(.*)" />
+          <action type="Rewrite" url="http://localhost:8080/{R:1}" />
+          <serverVariables>
+            <set name="HTTP_X_FORWARDED_PROTO" value="https" />
+          </serverVariables>
+        </rule>
+      </rules>
+    </rewrite>
+    <httpErrors existingResponse="PassThrough" />
+  </system.webServer>
+</configuration>
+----------------------------
+
+PART E: Verify IIS is Proxying
+--------------------------------
+Open a browser and go to:  http://whistleblower.citybyo.co.zw
+(before SSL is installed — should show the app over HTTP)
+
+
+================================================================================
+STEP 9 — SSL CERTIFICATE (HTTPS) VIA WIN-ACME
+================================================================================
+
+win-acme gets you a FREE SSL certificate from Let's Encrypt.
+It auto-renews every 60 days.
+
+1. Download win-acme from:  https://www.win-acme.com/
+2. Extract to a folder, e.g.:  C:\win-acme\
+
+3. Open CMD as Administrator:
+
+    cd C:\win-acme
+    wacs.exe
+
+4. Follow the prompts:
+     - Choose: N (Create new certificate with default settings)
+     - Choose: 1 (IIS)
+     - Select your "whistleblower" site from the list
+     - Confirm the domain: whistleblower.citybyo.co.zw
+     - It will automatically:
+         * Get the certificate
+         * Install it in IIS
+         * Add the HTTPS binding (port 443)
+         * Set up auto-renewal
+
+5. After completion, open a browser and test:
+
+    https://whistleblower.citybyo.co.zw
+
+   You should see a padlock (secure) in the browser address bar.
+
+
+================================================================================
+STEP 10 — DNS A RECORD
+================================================================================
+
+Log into your DNS management panel (wherever citybyo.co.zw is managed).
+
+Add a new record:
+
+    Type:  A
+    Name:  whistleblower
+    Value: <your server's public static IP address>
+    TTL:   300
+
+After saving, DNS may take 5-30 minutes to propagate.
+
+Verify it worked:
+    Run this in CMD:  nslookup whistleblower.citybyo.co.zw
+    It should return your server's IP address.
+
+IF YOUR SERVER IS BEHIND A ROUTER:
+Also set up port forwarding on your router:
+    External port 80  -> Server internal IP -> port 80
+    External port 443 -> Server internal IP -> port 443
+
+
+================================================================================
+FINAL CHECKLIST
+================================================================================
+
+Before going live, confirm all of these:
+
+[ ] Files copied to C:\webapps\whistleblower\
+[ ] waitress installed in venv
+[ ] .env updated (DEBUG=False, new SECRET_KEY, correct ALLOWED_HOSTS)
+[ ] python manage.py migrate ran successfully
+[ ] python manage.py createsuperuser done
+[ ] python manage.py collectstatic --noinput done
+[ ] python manage.py check --deploy passes with no errors
+[ ] start.bat works manually (http://localhost:8080 loads the app)
+[ ] NSSM service "WhistleblowerApp" is Running
+[ ] IIS modules installed (URL Rewrite + ARR)
+[ ] ARR proxy enabled in IIS
+[ ] IIS site created for whistleblower.citybyo.co.zw
+[ ] web.config created in C:\webapps\whistleblower\
+[ ] SSL certificate installed via win-acme
+[ ] DNS A record pointing to server IP
+[ ] Port forwarding set on router (if behind NAT)
+[ ] https://whistleblower.citybyo.co.zw loads in browser
+[ ] HTTP redirects to HTTPS automatically
+[ ] Login works
+[ ] File uploads work
+
+
+================================================================================
+USEFUL COMMANDS (QUICK REFERENCE)
+================================================================================
+
+Activate virtual environment:
+    cd C:\webapps\whistleblower
+    env\Scripts\activate
+
+Restart the app service (after any code changes):
+    C:\nssm\win64\nssm.exe restart WhistleblowerApp
+
+View app logs:
+    type C:\webapps\whistleblower\logs\app.log
+    type C:\webapps\whistleblower\logs\error.log
+
+View Django security log:
+    type C:\webapps\whistleblower\security.log
+
+Check service status:
+    sc query WhistleblowerApp
+
+Run Django deployment check:
+    cd C:\webapps\whistleblower
+    env\Scripts\activate
+    python manage.py check --deploy
+
+Generate new secret key:
+    python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
+
+
+================================================================================
+DOWNLOADS NEEDED
+================================================================================
+
+1. NSSM (Windows Service Manager)
+   URL: https://nssm.cc/download
+
+2. IIS URL Rewrite Module
+   URL: https://www.iis.net/downloads/microsoft/url-rewrite
+
+3. IIS Application Request Routing (ARR)
+   URL: https://www.iis.net/downloads/microsoft/application-request-routing
+
+4. win-acme (Free SSL / Let's Encrypt for Windows)
+   URL: https://www.win-acme.com/
+
+
+================================================================================
+SUPPORT
+================================================================================
+
+When you are ready to deploy, share any error messages you encounter
+and you will get step-by-step help to resolve them.
+
+================================================================================
+END OF DEPLOYMENT GUIDE
+================================================================================
